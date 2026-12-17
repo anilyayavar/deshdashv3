@@ -219,7 +219,7 @@ input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; c
 
 <div id="panel">
   <div id="panel-header" style="position:relative">
-    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.0</span><span id="level-badge">District mode</span></h1>
+    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.0.1</span><span id="level-badge">District mode</span></h1>
     <p>Build state-wise, district-wise and region choropleth maps of India, with labels, legends and export in one tool</p>
     <a id="btn-help" href="help/index.html" target="_blank" rel="noopener" style="position:absolute;top:14px;right:16px;font-size:11px;font-weight:700;color:#8aabff;text-decoration:none;border:1px solid #3a4a7a;border-radius:12px;padding:4px 11px;background:#1a1a3a">&#10067; Help</a>
   </div>
@@ -1015,7 +1015,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
   <div id="app-signature" style="text-align:center;padding:6px 10px;font-size:10px;color:#6a6f90;background:#0f0f1e;border-top:1px solid #2a2a4a">
     Developed by <strong style="color:#8aabff">Anil Kumar Goyal</strong> &middot;
     <a href="https://www.linkedin.com/in/anil-kumar-goyal/" target="_blank" rel="noopener" style="color:#8aabff;text-decoration:none">LinkedIn</a>
-    <div style="margin-top:3px;color:#5a6078">Version 3.0 &middot; 17 December 2026</div>
+    <div style="margin-top:3px;color:#5a6078">Version 3.0.1 &middot; 17 December 2026</div>
     <div style="margin-top:3px;color:#5a6078">Feedback and suggestions are welcome at
       <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback" style="color:#8aabff;text-decoration:none">anilrini@gmail.com</a></div>
   </div>
@@ -1846,7 +1846,7 @@ function rebuildDataTable() {
   }
   const keys = Object.keys(userData);
   if (keys.length && !savedIsSample) {
-    keys.forEach(cn => addRow(stateNames[cn] || cn, userData[cn]));
+    keys.forEach(cn => addRow(displayName(cn, cn), userData[cn]));
     return;
   }
   // First time into a state, seed one row per district. The names save the user
@@ -2159,7 +2159,7 @@ function rebuildAnnotationTable() {
     keys.forEach(function (cn) {
       const f = geoData.features.find(function (x) { return canon(geoName(x)) === cn; });
       const name = f ? geoName(f) : cn;
-      addAnnotationRow(stateNames[cn] || name, annotations[cn], annotationGroups[cn] || '');
+      addAnnotationRow(displayName(cn, name), annotations[cn], annotationGroups[cn] || '');
     });
   } else {
     sampleAnnRows().forEach(function (r) { addAnnotationRow(r[0], r[1], r[2]); });
@@ -2182,7 +2182,7 @@ function rebuildStateDatalist() {
   dl.innerHTML = '';
   geoData.features.forEach(function (f) {
     const o = document.createElement('option');
-    o.value = geoName(f);
+    o.value = officialName(geoName(f));
     dl.appendChild(o);
   });
 }
@@ -3056,6 +3056,15 @@ let userDataY = {};   // second variable, bivariate mode only
 // map shows "Kerala" if they typed "Kerala" and "Keralam" if they typed
 // "Keralam" — not a fixed DISPLAY_NAMES override the user can't see or change.
 let stateNames = {};
+// Full names people use that differ from ours. Anything else in ALIASES is a
+// code, a short form or an old name, and the map prints the full name for it.
+const PRINT_AS_TYPED = /^(keralam|nct( of)? delhi|jammu & kashmir|andaman (and|&) nicobar( islands)?|dadra (and|&) nagar haveli.*|daman and diu)$/;
+function printedName(typed) {
+  if (byDistrict()) return typed;
+  const lc = typed.toLowerCase().replace(/\s+/g, ' ');
+  const known = stateFromNumber(typed) || ALIASES[lc] || ALIASES[lc.replace(/\./g, '')];
+  return known && !PRINT_AS_TYPED.test(lc) ? officialName(stateLookup(typed) || known) : typed;
+}
 function displayName(cn, fallbackRaw) {
   return stateNames[cn] || DISPLAY_NAMES[fallbackRaw] || fallbackRaw;
 }
@@ -4807,7 +4816,7 @@ function setValueColumnMode(isCategorical) {
 function dupeWarningHTML(cnCounts, stateNames) {
   const dupes = Object.entries(cnCounts).filter(([,n]) => n>1);
   if (!dupes.length) return '';
-  const label = dupes.map(([cn,n]) => `${stateNames[cn]||cn} (×${n})`).join(', ');
+  const label = dupes.map(([cn,n]) => `${displayName(cn, cn)} (×${n})`).join(', ');
   const plural = dupes.length>1 ? 's have' : ' has';
   return `<br><span style="color:#e0a840">&#9888; ${dupes.length} ${byDistrict() ? 'district' : 'state'}${plural} multiple rows — only the last is used: ${escapeHTML(label)}. Aggregate duplicates before pasting.</span>`;
 }
@@ -4832,7 +4841,7 @@ function compileData() {
     const cn=canon(s);
     cnCounts[cn]=(cnCounts[cn]||0)+1;
     // A number code is an input shortcut, the map should still print the name.
-    if (byDistrict() || !stateFromNumber(s)) stateNames[cn]=s;
+    stateNames[cn]=printedName(s);
     // Categorical stores the typed category text as-is (a state's "value" is
     // a name like "Rice", not a number) — every other mode parses it numeric.
     userData[cn] = VIZ_MODE==='categorical' ? (v || null) : (v===''?null:parseFloat(v.replace(/,/g,'')));
@@ -4990,7 +4999,7 @@ function compileAnnotations() {
     const cn=canon(s);
     cnCounts[cn]=(cnCounts[cn]||0)+1;
     // A number code is an input shortcut, the map should still print the name.
-    if (byDistrict() || !stateFromNumber(s)) stateNames[cn]=s;
+    stateNames[cn]=printedName(s);
     annotations[cn]=t;
     annotationGroups[cn]=grp||null;
     if (dot) {
@@ -6762,7 +6771,7 @@ footer { text-align: center; padding: 20px; font-size: 11px; color: #8991a3; }
       <li><b>Upload CSV</b> — upload a file with any number of columns; you then pick which column holds the state or district name and which column(s) hold your data. Useful when your source file has extra columns you don't need.</li>
     </ul>
     <h3>Name matching</h3>
-    <p>DeshDash recognises full state/UT names (<code>Maharashtra</code>), letter codes (<code>MH</code>, <code>WB</code>, <code>OR</code>, <code>TS</code>...), 2-digit state codes (<code>27</code>, <code>09</code>), and several old/alternate spellings (<code>Orissa</code>&rarr;Odisha, <code>Uttaranchal</code>&rarr;Uttarakhand, etc.). The green/red dot next to each row tells you if that row matched a real state. Whatever you actually type is what shows on the map — e.g. type "Kerala" and it shows "Kerala"; type "Keralam" and it shows "Keralam". Matching still works either way. The exception is a number code, where the map prints the state's name.</p>
+    <p>DeshDash recognises full state/UT names (<code>Maharashtra</code>), letter codes (<code>MH</code>, <code>WB</code>, <code>OR</code>, <code>TS</code>...), 2-digit state codes (<code>27</code>, <code>09</code>), and several old/alternate spellings (<code>Orissa</code> for Odisha, <code>Pondicherry</code> for Puducherry). The green/red dot next to each row tells you if that row matched a real state. Codes and old names are only for entering data. The map always prints the full present-day name, so <code>UP</code> or <code>09</code> shows as "Uttar Pradesh". If you type a full name of your own choice, such as "Keralam", the map shows that. To print short forms on the map, tick <i>Abbreviate name</i> in the Labels tab.</p>
     <p>Number codes 1 to 36 mean the same state in the GST and LGD lists. 37 and 38 differ. DeshDash reads 37 as Andhra Pradesh and 38 as Ladakh, as GST does, unless your list also contains 28, which marks it as an LGD list where 37 is Ladakh and 38 is Dadra and Nagar Haveli and Daman and Diu. The line under the table says which reading was used. Where the map shows districts, state codes are read only in a State column, see <i>Region maps</i> below.</p>
     <p>Inside a state, district names work the same way and go further. Every spelling a district has ever officially carried is recognised, so Aurangabad, Osmanabad and Tuticorin all land on the districts now called Chhatrapati Sambhajinagar, Dharashiv and Thoothukudi. Genuine typos are not guessed at. A row that does not match gets a red dot, and the status line after Generate tells you how many rows matched.</p>
 
@@ -6835,7 +6844,7 @@ footer { text-align: center; padding: 20px; font-size: 11px; color: #8991a3; }
       <div class="feat-card"><b>4 modes, 1 tool</b><span>Univariate, Bivariate, Categorical, and Annotations all share one map, one workflow, and one project file — switch anytime without starting over.</span></div>
       <div class="feat-card"><b>Map vs. tooltip separation</b><span>What's drawn permanently on the map and what shows on hover are controlled independently, in every mode — decluttering never costs you information.</span></div>
       <div class="feat-card"><b>Three data-entry paths</b><span>Type into a table, paste CSV straight from Excel, or upload a file with column mapping — consistently available in every mode.</span></div>
-      <div class="feat-card"><b>Smart name matching</b><span>Full state names, letter codes, 2-digit state codes and historical aliases (Orissa, Uttaranchal, Pondicherry...) all resolve, and for districts every spelling a district has ever officially carried. Your own typed spelling is what actually appears on the map.</span></div>
+      <div class="feat-card"><b>Smart name matching</b><span>Full state names, letter codes, 2-digit state codes and old names (Orissa, Pondicherry) all resolve, and for districts every spelling a district has ever officially carried. The map prints the full state name even if you typed a code.</span></div>
       <div class="feat-card"><b>Everything is draggable</b><span>Legend, takeaway box, every label, every annotation note — click and drag directly on the map; the underlying position fields update to match.</span></div>
       <div class="feat-card"><b>Per-area overrides</b><span>Force any individual state's or district's label to external/inline/hidden, nudge its position with dx/dy, or (Annotations) override its fill and border color — without touching the map-wide defaults.</span></div>
       <div class="feat-card"><b>Full project save/load</b><span>One JSON file captures data, every style setting, and every dragged position for all four modes — reopen it later and pick up exactly where you left off.</span></div>
@@ -7099,7 +7108,7 @@ footer { text-align: center; padding: 20px; font-size: 11px; color: #8991a3; }
     <h2>Troubleshooting / FAQ</h2>
     <dl class="faq">
       <dt>A state or district isn't matching (red dot / greyed out on the map)</dt>
-      <dd>Check the spelling against the area's actual name, or for states use a letter code or 2-digit state code. Old names work, Orissa and Uttaranchal for states, and for districts every spelling that has ever been official, Aurangabad, Tuticorin, Bombay and so on. Genuine typos are not guessed at. Fix the text in the name column. The names that did not match are listed under the table.</dd>
+      <dd>Check the spelling against the area's actual name, or for states use a letter code or 2-digit state code. Old names work, such as Orissa for Odisha, and for districts every spelling that has ever been official, Aurangabad, Tuticorin, Bombay and so on. Genuine typos are not guessed at, except small ones in a State column beside your districts. Fix the text in the name column. The names that did not match are listed under the table.</dd>
 
       <dt>It says a district is in more than one state</dt>
       <dd>Two states in your region have a district with that name. Include a State column in your data, or write the name as <code>Hamirpur (UP)</code>.</dd>
@@ -7155,7 +7164,7 @@ footer { text-align: center; padding: 20px; font-size: 11px; color: #8991a3; }
 
 </main>
 
-<footer>DeshDash Version 3.0, 17 December 2026.<br>Covers the Univariate, Categorical, Annotations and Bivariate modes for India, regions and single states, with editions where more than one reading is defensible.<br>Feedback and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</footer>
+<footer>DeshDash Version 3.0.1, 17 December 2026.<br>Covers the Univariate, Categorical, Annotations and Bivariate modes for India, regions and single states, with editions where more than one reading is defensible.<br>Feedback and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</footer>
 
 <script>
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
