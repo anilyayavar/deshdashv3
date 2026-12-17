@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeshDash — Help &amp; User Guide</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #eef0f4; color: #1e2430; line-height: 1.6;
+}
+header {
+  background: linear-gradient(135deg, #1a1a2e, #14142a);
+  color: #f0f2f6; padding: 22px 24px 18px; text-align: center;
+  border-bottom: 3px solid #2a2a4a; position: relative;
+}
+header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+header p { font-size: 13px; color: #9aa3c4; margin-top: 6px; }
+header a.back {
+  position: absolute; top: 18px; left: 20px; font-size: 12px; color: #8aabff;
+  text-decoration: none; border: 1px solid #3a4a7a; border-radius: 12px;
+  padding: 4px 12px; background: #1a1a3a;
+}
+#tab-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  background: #14142a; padding: 10px 14px; position: sticky; top: 0; z-index: 20;
+  border-bottom: 2px solid #2a2a4a;
+}
+.tab-btn {
+  padding: 8px 16px; font-size: 12.5px; font-weight: 700; color: #8890b8;
+  background: #1e1e3a; border: 1px solid #2f2f55; border-radius: 20px;
+  cursor: pointer; letter-spacing: 0.2px; transition: all 0.15s;
+}
+.tab-btn:hover { color: #c0c6ea; border-color: #4a4a80; }
+.tab-btn.active { color: #fff; }
+.tab-btn[data-tab="getting-started"].active { background: #4a5fd6; border-color: #4a5fd6; }
+.tab-btn[data-tab="highlights"].active { background: #f0b429; border-color: #f0b429; color: #3a2600; }
+.tab-btn[data-tab="univariate"].active { background: #7c5cff; border-color: #7c5cff; }
+.tab-btn[data-tab="bivariate"].active { background: #2dd4bf; border-color: #2dd4bf; color: #0a1a18; }
+.tab-btn[data-tab="categorical"].active { background: #f5a623; border-color: #f5a623; color: #241800; }
+.tab-btn[data-tab="annotations"].active { background: #ff6b9d; border-color: #ff6b9d; color: #2a0a15; }
+.tab-btn[data-tab="best-practices"].active { background: #2ecc71; border-color: #2ecc71; color: #0a2a16; }
+.tab-btn[data-tab="reference"].active { background: #6a6f90; border-color: #6a6f90; }
+
+main { max-width: 900px; margin: 0 auto; padding: 32px 24px 60px; }
+.panel { display: none; }
+.panel.active { display: block; animation: fadein 0.15s ease; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.mode-banner {
+  border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; color: #fff;
+  font-size: 14px; line-height: 1.6;
+}
+.mode-banner b { font-weight: 700; }
+#panel-univariate .mode-banner { background: linear-gradient(135deg, #7c5cff, #5a3ddb); }
+#panel-bivariate .mode-banner { background: linear-gradient(135deg, #2dd4bf, #189c8c); color: #08201d; }
+#panel-categorical .mode-banner { background: linear-gradient(135deg, #f5a623, #c9820a); color: #241800; }
+#panel-annotations .mode-banner { background: linear-gradient(135deg, #ff6b9d, #d43d70); }
+#panel-getting-started .mode-banner { background: linear-gradient(135deg, #4a5fd6, #34409e); }
+#panel-highlights .mode-banner { background: linear-gradient(135deg, #f0b429, #c98a0a); color: #3a2600; }
+#panel-best-practices .mode-banner { background: linear-gradient(135deg, #2ecc71, #1e9e5a); color: #0a2a16; }
+
+h2 {
+  font-size: 17px; font-weight: 700; color: #14142a; margin: 30px 0 10px;
+  padding-bottom: 6px; border-bottom: 2px solid #dde1ee;
+}
+h2:first-of-type { margin-top: 0; }
+h3 { font-size: 13.5px; font-weight: 700; color: #2a2a4a; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+h4 { font-size: 13.5px; font-weight: 700; color: #14142a; margin: 14px 0 4px; }
+p { font-size: 13.5px; color: #3a3f55; margin: 8px 0; }
+ul, ol { margin: 8px 0 8px 22px; font-size: 13.5px; color: #3a3f55; }
+li { margin: 4px 0; }
+code {
+  background: #e4e7f2; color: #2a2a4a; padding: 1px 6px; border-radius: 4px;
+  font-size: 12.5px; font-family: 'Consolas', monospace;
+}
+b { color: #14142a; }
+
+.card-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px; margin: 14px 0 20px;
+}
+.mode-card {
+  border-radius: 8px; padding: 14px; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.mode-card b { display: block; font-size: 14px; margin-bottom: 4px; color: #fff; }
+.mode-card span { font-size: 12px; opacity: 0.92; }
+.mode-card.univariate { background: linear-gradient(135deg, #7c5cff, #5a3ddb); }
+.mode-card.bivariate { background: linear-gradient(135deg, #2dd4bf, #189c8c); color: #08201d; }
+.mode-card.bivariate b { color: #08201d; }
+.mode-card.categorical { background: linear-gradient(135deg, #f5a623, #c9820a); color: #241800; }
+.mode-card.categorical b { color: #241800; }
+.mode-card.annotations { background: linear-gradient(135deg, #ff6b9d, #d43d70); }
+
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin: 10px 0 22px; }
+.feat-card { background: #fff; border: 1px solid #dde1ee; border-left: 4px solid #f0b429; border-radius: 6px; padding: 10px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.feat-card b { display: block; font-size: 13px; color: #14142a; margin-bottom: 3px; }
+.feat-card span { font-size: 12.5px; color: #4a4f68; }
+
+.bp-list { list-style: none; margin: 10px 0 22px; padding: 0; }
+.bp-list li { background: #fff; border: 1px solid #dde1ee; border-left: 4px solid #2ecc71; border-radius: 6px; padding: 10px 14px; margin: 8px 0; font-size: 13px; color: #2a2f45; }
+.bp-list b { color: #14142a; }
+
+.example-box { background: #f7f8fc; border: 1px solid #dde1ee; border-radius: 8px; padding: 4px 18px 16px; margin: 6px 0 24px; }
+.example-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: #6a6f90; margin-top: 16px; }
+.example-box table { margin: 6px 0 4px; background: #fff; }
+.example-box table code { background: #eef0f8; }
+.example-box .result { font-size: 13px; color: #2a2f45; margin: 6px 0 0; padding: 10px 12px; background: #fff; border-radius: 6px; border: 1px dashed #c8cedf; }
+.example-box .result b { color: #14142a; }
+.example-box .result-flex { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-top: 6px; }
+.example-box .result-flex .result { flex: 1; min-width: 220px; margin-top: 0; }
+.example-box .example-img { max-width: 220px; width: 100%; height: auto; border-radius: 6px; border: 1px solid #c8cedf; background: #fff; display: block; }
+.example-box .example-img-cap { font-size: 11px; color: #8991a3; text-align: center; margin-top: 4px; }
+
+.tip {
+  background: #eef4ff; border-left: 3px solid #4a5fd6; border-radius: 0 6px 6px 0;
+  padding: 10px 14px; margin: 12px 0; font-size: 13px; color: #2a3a5a;
+}
+.tip b { color: #1a2a4a; }
+.warn {
+  background: #fff6e8; border-left: 3px solid #c9820a; border-radius: 0 6px 6px 0;
+  padding: 10px 14px; margin: 12px 0; font-size: 13px; color: #5a4110;
+}
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 12.5px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #dde1ee; vertical-align: top; }
+th { color: #5a6478; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.4px; }
+table.ctl td:first-child { width: 30%; font-weight: 700; color: #14142a; white-space: nowrap; }
+table.ctl.wide td:first-child { width: 24%; }
+
+.faq dt { font-weight: 700; color: #14142a; margin-top: 14px; font-size: 13.5px; }
+.faq dd { margin: 4px 0 0 0; font-size: 13px; color: #3a3f55; }
+
+footer { text-align: center; padding: 20px; font-size: 11px; color: #8991a3; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../index.html">&larr; Back to DeshDash</a>
+  <h1>DeshDash — Help &amp; User Guide</h1>
+  <p>One tool, four ways to put India data on a map, by state or by district</p>
+</header>
+
+<div id="tab-bar">
+  <button class="tab-btn active" data-tab="getting-started">Getting Started</button>
+  <button class="tab-btn" data-tab="highlights">Highlights</button>
+  <button class="tab-btn" data-tab="univariate">Univariate</button>
+  <button class="tab-btn" data-tab="categorical">Categorical</button>
+  <button class="tab-btn" data-tab="annotations">Annotations</button>
+  <button class="tab-btn" data-tab="bivariate">Bivariate</button>
+  <button class="tab-btn" data-tab="best-practices">Best Practices</button>
+  <button class="tab-btn" data-tab="reference">Reference</button>
+</div>
+
+<main>
+
+  <!-- ══════════ GETTING STARTED ══════════ -->
+  <div class="panel active" id="panel-getting-started">
+    <div class="mode-banner">DeshDash is a single, self-contained page — no install, no server, no account. Everything you make stays on your machine until you choose to export or save it.</div>
+
+    <h2>The four modes</h2>
+    <p>Every mode shares the same map, the same Data/Style/Labels/Export workflow, and the same export options — they only differ in <b>what kind of data goes on the map</b>. Pick the one that matches your data, not the other way round.</p>
+    <div class="card-grid">
+      <div class="mode-card univariate"><b>Univariate</b><span>One number per area (e.g. beneficiary count) &rarr; a single color scale.</span></div>
+      <div class="mode-card categorical"><b>Categorical</b><span>One category per area (e.g. dominant crop) &rarr; a color per category, not a number.</span></div>
+      <div class="mode-card annotations"><b>Annotations</b><span>Free-text notes per area, not tied to any number at all.</span></div>
+      <div class="mode-card bivariate"><b>Bivariate</b><span>Two numbers per area (e.g. Coverage &times; Leakage) &rarr; one combined color grid.</span></div>
+    </div>
+    <p>Switch modes any time using the colored buttons at the top — you'll always land back on the <b>Data</b> tab, since that's where you'd want to check/re-enter data for the new mode.</p>
+
+    <h2>Entering data</h2>
+    <p>Every mode's Data tab offers the same three ways to get state or district data in:</p>
+    <ul>
+      <li><b>Table</b> — type directly into the grid. This is also where you edit after importing.</li>
+      <li><b>Paste CSV</b> — paste two (or more) columns copied from Excel/Sheets, then click <i>Parse &amp; Load</i>, or go straight to <i>Generate</i>. A header row is detected automatically and skipped. If there is more than one value column, you are asked which to use.</li>
+      <li><b>Upload CSV</b> — upload a file with any number of columns; you then pick which column holds the state or district name and which column(s) hold your data. Useful when your source file has extra columns you don't need.</li>
+    </ul>
+    <h3>Name matching</h3>
+    <p>DeshDash recognises full state/UT names (<code>Maharashtra</code>), letter codes (<code>MH</code>, <code>WB</code>, <code>OR</code>, <code>TS</code>...), 2-digit state codes (<code>27</code>, <code>09</code>), and several old/alternate spellings (<code>Orissa</code>&rarr;Odisha, <code>Uttaranchal</code>&rarr;Uttarakhand, etc.). The green/red dot next to each row tells you if that row matched a real state. Whatever you actually type is what shows on the map — e.g. type "Kerala" and it shows "Kerala"; type "Keralam" and it shows "Keralam". Matching still works either way. The exception is a number code, where the map prints the state's name.</p>
+    <p>Number codes 1 to 36 mean the same state in the GST and LGD lists. 37 and 38 differ. DeshDash reads 37 as Andhra Pradesh and 38 as Ladakh, as GST does, unless your list also contains 28, which marks it as an LGD list where 37 is Ladakh and 38 is Dadra and Nagar Haveli and Daman and Diu. The line under the table says which reading was used. Where the map shows districts, state codes are read only in a State column, see <i>Region maps</i> below.</p>
+    <p>Inside a state, district names work the same way and go further. Every spelling a district has ever officially carried is recognised, so Aurangabad, Osmanabad and Tuticorin all land on the districts now called Chhatrapati Sambhajinagar, Dharashiv and Thoothukudi. Genuine typos are not guessed at. A row that does not match gets a red dot, and the status line after Generate tells you how many rows matched.</p>
+
+    <h3>One row per area, aggregate first</h3>
+    <div class="warn"><b>DeshDash plots data, it doesn't analyze it.</b> It draws exactly the rows you give it, one row per area. On the India map that is one row per state. Inside a state it is one row per district. If two or more rows resolve to the same area, only the <i>last</i> one is used; the others are silently dropped, not summed or averaged.</div>
+    <p>This trips people up most often when pasting <b>raw or disaggregated data</b> straight from a source file, one row per scheme, per beneficiary, per transaction, instead of a summary. It also happens when district rows are pasted onto the India map. If your data is by district, open that state with <b>One state</b>, or several states with <b>Region</b>, and plot it there rather than summing it away.</p>
+    <table>
+      <tr><th>Wrong — raw rows, state repeated</th><th>Right — aggregated first</th></tr>
+      <tr><td><code>Bihar,42</code><br><code>Bihar,58</code><br><code>Bihar,35</code></td><td><code>Bihar,135</code></td></tr>
+    </table>
+    <p>Pasted as-is, the left side keeps only <code>Bihar,35</code> — the map understates Bihar by two-thirds of its real total, with no error message. The fix: total (or average — whichever is meaningful for your metric) every state's rows in Excel/Sheets first, e.g. a pivot table or <code>=SUMIF(state_col, "Bihar", value_col)</code>, so each state appears exactly once before you paste or upload.</p>
+    <div class="tip"><b>Tip:</b> After loading data, check the small text under the State Data table — DeshDash now tells you exactly which states had duplicate rows, if any, so you don't have to spot it by eye.</div>
+
+    <h2>Two ideas that apply in every mode</h2>
+    <h3>Map labels vs. the hover tooltip</h3>
+    <p>What's <b>permanently drawn on the map</b> (state name, values, notes) is controlled separately from what you see on <b>hover</b>. Hovering any state always shows its full detail in a tooltip, no matter how much you've hidden from the permanent map — turn things off in <i>Labels tab &rarr; What to Show</i> to declutter a busy map without ever losing information.</p>
+    <h3>Everything is draggable</h3>
+    <p>The legend, every label box, the takeaway box, and every annotation note can be dragged directly on the map to reposition it. You can also hide an individual state's label entirely (Labels tab &rarr; Adjust Label Position &rarr; set that state to "Hidden") if one particular label is in the way — its data is still there on hover.</p>
+    <h3>Every section heading opens and closes</h3>
+    <p>Inside each tab, the grey section headings (<b>Color Scale Type</b>, <b>Scale Range</b>, <b>Legend</b>, <b>Map Takeaway</b> and the rest) are click-to-open toggles, not just dividers. The small <b>&#9656;</b> arrow at the right of each heading shows whether it is open or closed.</p>
+    <p>They all start <b>closed</b> except <b>State Data</b>, so the panel stays short when you first open the app. If a control described in this guide looks like it is missing, click its section heading to open it.</p>
+    <h3>Collapsing the control panel</h3>
+    <p>The <b>&#9776;</b> button at the top of the screen hides the entire left control column so the map fills the whole window — handy when presenting or screenshotting. Click it again to bring the panel back; it remembers whether it was collapsed the next time you open DeshDash.</p>
+    <h3>The <b>?</b> buttons</h3>
+    <p>Small round <b>?</b> buttons sit beside many controls in the panel. Click one for a short note on what that control does and when to use it. A few of them explain things this guide does not repeat, such as why the categorical color limit stops at 8.</p>
+
+    <h2>Region maps</h2>
+    <p>Three buttons at the top of the panel choose the area: <b>All India</b>, <b>Region</b> or <b>One state</b>. A region is any group of two or more states on one map, such as the North-East or Southern India.</p>
+    <ul>
+      <li><b>Choosing the states.</b> Click <b>Region</b> and pick a ready-made one, or click states on the small map or the All States list. A ready-made region can be changed: click a state to add or remove it. Give the region any name you like, it goes into the title.</li>
+      <li><b>Show by States or Districts.</b> By state, a region can have any number of states. By district, it can have up to 10, since areas become too small to read beyond that.</li>
+      <li><b>Labels.</b> Above 60 districts, names and values would cover the map, so it shows state names instead. Hover over a district to see its figure. You can still turn district labels on in <i>Labels tab &rarr; What to Show</i>.</li>
+      <li><b>Pasting a bigger file.</b> You can paste or upload a file for the whole country. If it has a State column, rows for states outside the region are left out and the status line says how many.</li>
+      <li><b>Districts with the same name.</b> Aurangabad, Balrampur, Bijapur, Bilaspur, Hamirpur and Pratapgarh each occur in two states. If your region has both, include a State column, or write <code>Hamirpur (UP)</code>. DeshDash does not guess, it tells you which name is unclear.</li>
+      <li><b>Your figures come with you.</b> Figures entered on the India map fill a region shown by state, and adding or removing a state keeps the rest.</li>
+      <li><b>Opening one state.</b> On a region shown by state, click a state to see its districts. The Back button returns to the region.</li>
+      <li><b>Borders.</b> On a district map of a region, state borders are drawn thicker than district borders.</li>
+      <li><b>Islands.</b> Andaman and Nicobar and Lakshadweep are not in the ready-made regions, because including them shrinks everything else. Add them if you need them.</li>
+    </ul>
+
+    <h2>District maps and editions</h2>
+    <p><b>One state</b> opens a chooser, either a small clickable India map or a grid of all states, and picking a state turns the whole panel into a map of that state's districts. Every mode, control and export works the same way there. Each level keeps its own data and labels, so you can build an India map, open a state, and come back without losing either. If figures in a region came from the India map and you later correct them there, the region picks up the correction, unless you have typed over them in the region.</p>
+    <ul>
+      <li><b>District names.</b> The map carries the current official names, so Aurangabad in Maharashtra is Chhatrapati Sambhajinagar. Every spelling a district has ever had still matches. Paste a sheet that says Aurangabad, Osmanabad or Tuticorin and the rows land on the right districts. Aurangabad in Bihar is a different district and is untouched, because matching is scoped to the state you have open.</li>
+      <li><b>Editions.</b> A few places have more than one defensible answer, and for those an <b>Edition</b> dropdown appears in the panel. Rajasthan can be shown with its current 41 districts or the 50 it had in 2023 to 2024, on its own or inside a region. Odisha can use its familiar names or the ones notified in June 2026, Kataka for Cuttack and so on. The India map itself can show Ladakh separately or Jammu and Kashmir including Ladakh. Everywhere else there is one edition and no dropdown.</li>
+      <li><b>The edition writes itself into Note</b> so it prints with the map. Edit or delete that text freely. Once you have typed your own note the app stops touching it.</li>
+      <li><b>If your data fits the other edition better</b>, the status bar says so after Generate and tells you which one to switch to. Loading 2023 Rajasthan data onto the 41-district edition, for instance, warns that nine rows fit the 50-district one.</li>
+      <li><b>A freshly opened state comes pre-filled.</b> Every district is listed with a placeholder number so the map draws at once, and an amber banner says so. Type over them, paste your own, or press Clear. The banner goes away the moment the figures stop being placeholders.</li>
+      <li><b>Jammu and Kashmir including Ladakh</b> is more than a change to the India map. In that reading, opening Jammu and Kashmir shows all 24 districts, Leh and Kargil included, and Ladakh drops out of the state list until you switch back.</li>
+      <li><b>Borders.</b> The Border width slider sets the lines between areas. The outer edge of whatever you are mapping, India or a single state, is drawn 1.6 times thicker so it reads as an edge.</li>
+      <li><b>Digit grouping.</b> Numbers group the Indian way by default, 1,23,45,678. The Style tab has a switch for international grouping, 12,345,678.</li>
+      <li><b>Print and Save as PDF.</b> The date, page title, file path and page number that appear at the top and bottom of a printout are added by the browser, not by DeshDash. Turn them off in the print dialog under <i>More settings</i>, then untick <i>Headers and footers</i>.</li>
+    </ul>
+
+    <h2>Saving and exporting</h2>
+    <p>The <b>Export</b> tab has two different things — don't mix them up:</p>
+    <ul>
+      <li><b>Save/Load Project (.json)</b> — saves everything: your data, every setting, every dragged position, for every mode. Use this to come back and keep editing later.</li>
+      <li><b>Download SVG / PNG / Copy Image / Interactive HTML / Print</b> — produces the finished map for use elsewhere (a report, a slide, a webpage). These are one-way — you can't re-import them to keep editing.</li>
+    </ul>
+    <p>Map width/height (also in the Export tab) apply to whichever mode you're currently in — click <i>Generate/Refresh Map</i> after changing them.</p>
+  </div>
+
+  <!-- ══════════ HIGHLIGHTS / FEATURES ══════════ -->
+  <div class="panel" id="panel-highlights">
+    <div class="mode-banner">A scan of everything DeshDash can do — use this to discover controls you might not have found yet.</div>
+
+    <h2>Core capabilities</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><b>4 modes, 1 tool</b><span>Univariate, Bivariate, Categorical, and Annotations all share one map, one workflow, and one project file — switch anytime without starting over.</span></div>
+      <div class="feat-card"><b>Map vs. tooltip separation</b><span>What's drawn permanently on the map and what shows on hover are controlled independently, in every mode — decluttering never costs you information.</span></div>
+      <div class="feat-card"><b>Three data-entry paths</b><span>Type into a table, paste CSV straight from Excel, or upload a file with column mapping — consistently available in every mode.</span></div>
+      <div class="feat-card"><b>Smart name matching</b><span>Full state names, letter codes, 2-digit state codes and historical aliases (Orissa, Uttaranchal, Pondicherry...) all resolve, and for districts every spelling a district has ever officially carried. Your own typed spelling is what actually appears on the map.</span></div>
+      <div class="feat-card"><b>Everything is draggable</b><span>Legend, takeaway box, every label, every annotation note — click and drag directly on the map; the underlying position fields update to match.</span></div>
+      <div class="feat-card"><b>Per-area overrides</b><span>Force any individual state's or district's label to external/inline/hidden, nudge its position with dx/dy, or (Annotations) override its fill and border color — without touching the map-wide defaults.</span></div>
+      <div class="feat-card"><b>Full project save/load</b><span>One JSON file captures data, every style setting, and every dragged position for all four modes — reopen it later and pick up exactly where you left off.</span></div>
+      <div class="feat-card"><b>Five export formats</b><span>SVG, high-res PNG, copy-to-clipboard image, a standalone interactive HTML file with working tooltips, and browser print-to-PDF.</span></div>
+      <div class="feat-card"><b>Custom color control</b><span>Every palette — sequential, diverging, bivariate corners, categorical, annotation — has a "Custom" option with its own color pickers, not just presets.</span></div>
+      <div class="feat-card"><b>Auto-contrast label text</b><span>Inline label text color can auto-switch between light/dark for readability against whatever color the state is filled with.</span></div>
+      <div class="feat-card"><b>Undo for the data table</b><span>One-step undo reverts the last table edit, paste, or clear — a safety net while you're cleaning up data.</span></div>
+      <div class="feat-card"><b>Map Takeaway callout</b><span>A single map-wide "so what" text box, separate from per-state labels, with mini-markdown formatting — available in all four modes, draggable, position-locked to a corner with fine offset.</span></div>
+      <div class="feat-card"><b>Per-mode visual theming</b><span>Each mode has its own accent color across the whole interface, so you always know which mode you're in at a glance.</span></div>
+      <div class="feat-card"><b>Annotations rich text</b><span>Notes support <code># heading</code>, <code>- bullet</code>, <code>**bold**</code>, <code>*italic*</code>, and <code>__underline__</code> mini-markdown, an expandable editor for long notes, and optional Group-based coloring.</span></div>
+      <div class="feat-card"><b>Collision-avoiding notes</b><span>Annotation boxes that would overlap are automatically nudged apart — vertically first, then sideways if still crowded.</span></div>
+      <div class="feat-card"><b>Collapsible control panel</b><span>Hide the entire left panel with the <code>&#9776;</code> button at the top of the screen for a full-width view — useful when presenting or capturing a clean screenshot.</span></div>
+      <div class="feat-card"><b>India, region or one state</b><span>Map all of India, a group of states such as the North-East, or one state's districts. Regions can be shown by state or by district. Every mode, control and export works the same way, and each map keeps its own data and labels.</span></div>
+      <div class="feat-card"><b>Editions for contested vintages</b><span>Rajasthan at 41 or 50 districts, Odisha's familiar or June 2026 names, and Ladakh separate or within Jammu and Kashmir. The choice prints with the map and is saved in the project.</span></div>
+      <div class="feat-card"><b>Official Indian depiction</b><span>The geometry follows the Survey of India view of Jammu and Kashmir, Ladakh and Arunachal Pradesh, so a map from here is fit for a government report.</span></div>
+    </div>
+
+    <h2>What's unique to each mode</h2>
+    <table class="ctl">
+      <tr><td>Univariate</td><td>Sequential or diverging color scales, continuous or stepped, with full manual range/midpoint control.</td></tr>
+      <tr><td>Bivariate</td><td>A true two-variable color grid (3×3 to 5×5) instead of two separate maps, with named/independently-formatted X and Y values.</td></tr>
+      <tr><td>Categorical</td><td>Direct text categories — no binning. The categories covering the most states keep their own color (adjustable cap, 3–8, default 7); the rest automatically share one "Other" swatch — both the cap and the Other color are yours to set — so the legend never becomes unreadable.</td></tr>
+      <tr><td>Annotations</td><td>Free-text notes per state with three color modes (distinct / single / by Group), fully independent of any numeric scale.</td></tr>
+    </table>
+  </div>
+
+  <!-- ══════════ UNIVARIATE ══════════ -->
+  <div class="panel" id="panel-univariate">
+    <div class="mode-banner">Use this when you have <b>one number per state</b> — a count, a percentage, an amount — and want a classic choropleth: darker/lighter = higher/lower.</div>
+
+    <div class="example-box">
+      <h4>Worked example — data in</h4>
+      <table>
+        <tr><th>State</th><th>Value</th></tr>
+        <tr><td>Kerala</td><td>82</td></tr>
+        <tr><td>Tamil Nadu</td><td>76</td></tr>
+        <tr><td>Maharashtra</td><td>68</td></tr>
+        <tr><td>Odisha</td><td>54</td></tr>
+        <tr><td>Bihar</td><td>45</td></tr>
+        <tr><td>Uttar Pradesh</td><td>38</td></tr>
+      </table>
+      <p style="margin:2px 0 0;font-size:12.5px;color:#6a6f90">Typed straight into the Table, or pasted as <code>Kerala,82</code> / <code>Tamil Nadu,76</code> ... into Paste CSV. Suffix set to <code>%</code>, 0 decimals.</p>
+      <h4>What you get — map out</h4>
+      <div class="result-flex">
+        <img class="example-img" src="examples/univariate-example.png" alt="Univariate example map: India colored on a purple sequential scale from Uttar Pradesh (lightest, 38%) to Kerala (darkest, 82%)">
+        <div class="result">One sequential color scale from lightest (38%, Uttar Pradesh) to darkest (82%, Kerala). The legend shows the 38%–82% range as a gradient bar. Hovering any state shows its exact value regardless of whether "Show value" is switched on for the map itself.</div>
+      </div>
+    </div>
+
+    <h3>Data tab</h3>
+    <table class="ctl wide">
+      <tr><td>State Data table</td><td>State/UT + Value columns (the first column reads <b>District</b> inside a state), with a green/red dot marking whether each row matched. <b>+ Row</b> adds a blank row; <b>All States</b> pre-fills all 36 states/UTs, or <b>All Districts</b> pre-fills the open state, so you just type values over a complete list; <b>Clear</b> empties the table; <b>Undo</b> reverts the last change; <b>Reset to Sample</b> reloads the built-in demo dataset.</td></tr>
+      <tr><td>Paste CSV</td><td>Paste <code>State,Value</code> pairs (comma or tab separated — works pasted straight from Excel), then <b>Parse &amp; Load</b>. Header row, title lines and serial-number columns are recognised and skipped. <code>1,00,000</code>, <code>₹12,500</code>, <code>45%</code> and <code>(300)</code> for minus 300 are all read as numbers. Blank, <code>NA</code> and <code>-</code> mean no data, not zero.</td></tr>
+      <tr><td>Upload CSV</td><td>Upload a .csv/.txt file, then choose the <b>State/UT column</b> and <b>Value column</b> from the dropdowns (auto-detected and pre-selected). If the file has several numeric columns, switch <b>Value column</b> anytime to redraw with a different metric — no re-upload needed.</td></tr>
+      <tr><td>Value Format</td><td><b>Prefix</b> (e.g. <code>₹</code>) and <b>Suffix</b> (e.g. <code>Cr</code>, <code>%</code>) text; <b>Decimal places</b> (Auto/0/1/2/3); <b>Thousands separator</b> checkbox; <b>Digit grouping</b>, Indian (1,23,45,678, the default) or International (12,345,678). Applies everywhere the value is shown — map label, legend, tooltip.</td></tr>
+    </table>
+
+    <h3>Style tab</h3>
+    <table class="ctl wide">
+      <tr><td>Color Scale Type</td><td><b>Sequential</b> — one direction light&rarr;dark, for "more is more" data. <b>Diverging</b> — splits at a midpoint into two directions, for data that's meaningfully above/below a benchmark.</td></tr>
+      <tr><td>Sequential / Diverging Scheme</td><td>Click a swatch in the grid to pick a built-in D3 color scheme; the grid shown depends on which scale type is selected.</td></tr>
+      <tr><td>Reverse scale</td><td>Flips which end of the scheme is light vs. dark.</td></tr>
+      <tr><td>Custom gradient (Low→High)</td><td>Two color pickers to define your own sequential gradient, used when Custom is selected in the scheme grid.</td></tr>
+      <tr><td>Custom diverging (Low→Mid→High)</td><td>Three color pickers for a custom diverging gradient.</td></tr>
+      <tr><td>Scale Range — Auto min/max</td><td>On (default): scale sizes itself to your data automatically. Off: set <b>Min</b>/<b>Max</b> manually — useful for comparing several maps on the same scale, or to stop one outlier from stretching the whole range. When off + Diverging, a <b>Midpoint value</b> slider appears.</td></tr>
+      <tr><td>Steps</td><td>Continuous smooth gradient, or a fixed number of discrete color bands (4–8, default 5) — discrete bands are often easier to read at a glance in print.</td></tr>
+      <tr><td>Other Colors</td><td><b>No-data fill</b> for states with missing values; <b>Border color</b> and <b>width</b> for the lines between areas, with the outer edge of the map drawn 1.6 times thicker; <b>Background/ocean color</b>; <b>Background opacity</b> (SVG export only — PNG export is always solid).</td></tr>
+      <tr><td>Legend</td><td><b>Show legend</b> toggle; <b>Position</b> (Center/Left/Right — sets the default drop point); <b>Width</b> as % of map. Draggable on the map regardless of the position setting.</td></tr>
+    </table>
+
+    <h3>Labels tab</h3>
+    <table class="ctl wide">
+      <tr><td>Map Labels</td><td><b>Title</b>, <b>Subtitle</b>, <b>Title placement</b> (Overlay inside the map, or Above the map with reserved space + a Top padding slider), <b>Source</b>, <b>Note</b> — the text framing around the map. When a state has more than one edition, the edition writes itself into Note until you type your own.</td></tr>
+      <tr><td>Map Takeaway</td><td><b>Show takeaway box</b> toggle reveals a text box (supports <code># </code> heading, <code>- </code> bullet, <code>**bold**</code>, <code>*italic*</code>, <code>__underline__</code>), a corner <b>Position</b> + fine <b>dx/dy</b> offset, <b>Text size/color</b>, and <b>Box fill/border color</b>. One map-wide callout, separate from the per-area labels below, and draggable.</td></tr>
+      <tr><td>What to Show</td><td><b>Show state name</b>, <b>Show value</b>, <b>Abbreviate name</b> — what's drawn permanently on the map. The hover tooltip always shows full detail regardless of these.</td></tr>
+      <tr><td>External Labels</td><td>For small/crowded states that get an outside box + line: <b>Show leader lines</b>, <b>Line color</b>/<b>thickness</b>, <b>Label background box</b> toggle with its own <b>Box fill</b>, <b>Fill opacity</b>, <b>Border color</b>/<b>width</b>, <b>Corner radius</b>; <b>Name size</b>, <b>Value size</b>.</td></tr>
+      <tr><td>Inline Labels</td><td>For larger states with text drawn directly on them: <b>Name size</b>, <b>Value size</b>, <b>Auto color (contrast)</b> toggle (picks readable text color per state automatically; turning it off reveals manual <b>Name color</b>/<b>Value color</b> pickers), <b>Opacity</b>.</td></tr>
+      <tr><td>Adjust Label Position</td><td>Pick a <b>State</b>, then set its <b>Label style</b> (Auto / Always external / Always inline / Hidden — hidden states still show on hover), nudge with <b>dx/dy</b> (± buttons or type exact px), or toggle <b>No leader line (box only)</b>. Or skip the dropdown and just drag the label on the map — dx/dy update to match.</td></tr>
+    </table>
+    <p>The <b>Export</b> tab (Save/Load Project, map dimensions, downloads) is identical across all four modes — see Getting Started.</p>
+  </div>
+
+  <!-- ══════════ BIVARIATE ══════════ -->
+  <div class="panel" id="panel-bivariate">
+    <div class="mode-banner">Use this when you want to see <b>two numbers together</b> on one map — e.g. is high Coverage paired with high or low Leakage? — instead of flipping between two separate choropleths.</div>
+
+    <div class="example-box">
+      <h4>Worked example — data in</h4>
+      <table>
+        <tr><th>State</th><th>Value X (Coverage %)</th><th>Value Y (Delay, days)</th></tr>
+        <tr><td>Kerala</td><td>88</td><td>4</td></tr>
+        <tr><td>Maharashtra</td><td>71</td><td>9</td></tr>
+        <tr><td>Odisha</td><td>55</td><td>15</td></tr>
+        <tr><td>Bihar</td><td>42</td><td>21</td></tr>
+      </table>
+      <p style="margin:2px 0 0;font-size:12.5px;color:#6a6f90">Pasted as 3-column CSV: <code>Kerala,88,4</code> ... into Paste CSV. Value X named "Coverage" (suffix <code>%</code>), Value Y named "Delay" (suffix <code> days</code>).</p>
+      <h4>What you get — map out</h4>
+      <div class="result-flex">
+        <img class="example-img" src="examples/bivariate-example.png" alt="Bivariate example map: Kerala, Maharashtra, Odisha, and Bihar each colored a different shade from the Coverage x Delay grid">
+        <div class="result">A 3×3 grid maps each state into one of nine colors based on its X and Y rank together. Kerala (high coverage, low delay) lands in the "good corner." Bihar (low coverage, high delay) lands in the opposite corner — a visually distinct color, not just a darker shade. Maharashtra and Odisha, being high on one axis but middling on the other, land in different in-between cells. Hovering any state always shows both exact numbers.</div>
+      </div>
+    </div>
+
+    <h2>How to read the grid</h2>
+    <p>Each state's color comes from a small grid, not a single scale. One axis (X) is your first variable, the other (Y) is your second. A state lands in a grid cell based on where it ranks on <i>both</i> — so the "high-high" corner and "low-low" corner are the two most different-looking colors, and a state that's high on one but low on the other lands in a third, distinct corner.</p>
+
+    <h3>Data tab</h3>
+    <table class="ctl wide">
+      <tr><td>State Data table</td><td>State/UT + <b>Value X</b> + <b>Value Y</b> columns (the table gains the second column automatically in this mode). Same +Row/All States/Clear/Undo/Reset to Sample buttons as Univariate. If you arrive here with no Y data yet, sample Y numbers auto-fill so the map isn't blank — replace them with your own.</td></tr>
+      <tr><td>Paste CSV</td><td>3-column paste: <code>State,X,Y</code>. Header row auto-detected. In comma-separated text, put numbers that contain commas in quotes, <code>"1,25,000"</code>. Pasting from Excel needs no quotes.</td></tr>
+      <tr><td>Upload CSV</td><td>Pick <b>State/UT column</b>, <b>Value column (X — first variable)</b>, and <b>Value column (Y — second variable)</b> from three dropdowns.</td></tr>
+      <tr><td>Value Format</td><td>Two independent named blocks since X and Y are usually different units: <b>Value X</b> (name field, e.g. "Literacy", plus its own Prefix/Suffix/Decimal places) and <b>Value Y</b> (e.g. "GSDP Growth", same set of fields). <b>Label separator</b> controls how X and Y join when both are shown on the map: New line (stacked), <code>/</code>, <code>,</code>, or <code>|</code>. Thousands separator and Digit grouping are shared.</td></tr>
+    </table>
+
+    <h3>Style tab</h3>
+    <table class="ctl wide">
+      <tr><td>Bivariate Grid &amp; Colors</td><td><b>Grid size</b> (3×3/4×4/5×5 — how many ranked buckets each variable is split into; more cells means finer distinctions but a busier legend). <b>Palette preset</b>: Stevens Pink-Blue (classic, well-tested bivariate scheme), Teal-Rose, Blue-Orange, or Custom. Four corner pickers — <b>Low X/Low Y</b> (base), <b>High X/Low Y</b>, <b>Low X/High Y</b>, <b>High X/High Y</b> (both high) — a preset fills these; edit any of them afterward to go Custom. <b>Reset to preset default</b> restores the selected preset's original corners.</td></tr>
+      <tr><td>Other Colors / Legend</td><td>Same controls as Univariate (see there). Map Takeaway is in the Labels tab. <b>Color Scale Type</b> and <b>Scale Range</b> sections are hidden in this mode — Bivariate uses its own grid instead of a single scale.</td></tr>
+    </table>
+
+    <h3>Labels tab</h3>
+    <table class="ctl wide">
+      <tr><td>Map Labels / Map Takeaway</td><td>Same Title, Subtitle, Source, Note and takeaway controls as Univariate.</td></tr>
+      <tr><td>What to Show</td><td><b>Show Value X</b> / <b>Show Value Y</b> — two independent toggles (each labeled with your X/Y name), <b>both off by default</b> since two value lines per state gets cluttered fast; state color + name carry the pattern, hover for exact numbers. <b>Abbreviate name</b> also available.</td></tr>
+      <tr><td>External Labels / Inline Labels / Adjust Label Position</td><td>Same mechanics as Univariate — see there.</td></tr>
+    </table>
+  </div>
+
+  <!-- ══════════ CATEGORICAL ══════════ -->
+  <div class="panel" id="panel-categorical">
+    <div class="mode-banner">Use this when each state belongs to a <b>named group</b>, not a number — dominant crop, scheme type, region classification, risk tier you've already decided on. Nothing here gets calculated or binned; you supply the category directly.</div>
+
+    <div class="example-box">
+      <h4>Worked example — data in</h4>
+      <table>
+        <tr><th>State</th><th>Category</th></tr>
+        <tr><td>Punjab</td><td>Wheat</td></tr>
+        <tr><td>West Bengal</td><td>Rice</td></tr>
+        <tr><td>Kerala</td><td>Rice</td></tr>
+        <tr><td>Rajasthan</td><td>Millets</td></tr>
+        <tr><td>Assam</td><td>Tea</td></tr>
+      </table>
+      <p style="margin:2px 0 0;font-size:12.5px;color:#6a6f90">Typed as free text into the Category column, or pasted as <code>Punjab,Wheat</code> ... into Paste CSV — no number parsing involved.</p>
+      <h4>What you get — map out</h4>
+      <div class="result-flex">
+        <img class="example-img" src="examples/categorical-example.png" alt="Categorical example map: Punjab, West Bengal, Kerala, Rajasthan, and Assam each colored by their crop category, with West Bengal and Kerala sharing the Rice color">
+        <div class="result">Every distinct category gets its own solid color: Wheat one color, Rice another (so West Bengal and Kerala match, since they share a category), Millets and Tea their own. The legend lists each category with its swatch. If more categories appeared than the cap allows, the ones covering the fewest states would join a gray "Other" swatch instead of getting their own color — the cap (default 7) and the Other swatch's color are both adjustable in the Style tab.</div>
+      </div>
+    </div>
+
+    <h3>Data tab</h3>
+    <table class="ctl wide">
+      <tr><td>State Data table</td><td>State/UT + a free-text <b>Category</b> column (not numeric) — type the category name directly for each state. Same +Row/All States/Clear/Undo/Reset to Sample buttons as Univariate. If you switch into this mode with leftover numbers in the column, generic sample category text auto-fills so nothing breaks — replace it with your real categories.</td></tr>
+      <tr><td>Paste CSV</td><td><code>State,Category text</code> pairs. Header-row detection checks whether the first column matches a real state name (not whether the value column is numeric, since category text never is).</td></tr>
+      <tr><td>Upload CSV</td><td>Pick <b>State/UT column</b> and <b>Category column</b>.</td></tr>
+      <tr><td>Value Format</td><td>Hidden in this mode — prefix/suffix/decimals/thousands-separator don't apply to text.</td></tr>
+    </table>
+
+    <h3>Style tab</h3>
+    <table class="ctl wide">
+      <tr><td>Categorical Colors</td><td><b>Palette</b> (Set2 / Dark2 / Paired / Pastel2 — ColorBrewer qualitative sets chosen so adjacent colors stay visually distinct).</td></tr>
+      <tr><td>Distinct-color cap</td><td><b>Distinct colors before grouping into "Other"</b> — adjustable from 3 up to 8 (default 7; 8 is the ceiling because each palette only has 8 distinguishable hues). The categories covering the <i>most states</i> get their own color, in that order — not whichever appeared first in your data — so the cap always keeps the categories that matter most to the map.</td></tr>
+      <tr><td>"Other" swatch</td><td>Categories beyond the cap are grouped into one gray <b>"Other"</b> swatch, with its own color picker here — useful if a palette's own last color sits too close to the default Other gray to tell apart. The legend's <code>Other (N)</code> label counts <i>states</i>, not how many category names got merged.</td></tr>
+      <tr><td>Other Colors / Legend</td><td>Same controls as Univariate, and Map Takeaway is in the Labels tab. The <b>Legend</b> section additionally gets a <b>Legend layout</b> option here (Categorical only): <b>Horizontal</b> (default, one row), <b>Vertical</b> (one column), or <b>Grid</b> (pick 2/3/4 columns). Horizontal is compact but can run wide with several categories or long names; Vertical/Grid stack entries instead, and any label over ~14 characters wraps to a second line automatically. <b>Color Scale Type</b> and <b>Scale Range</b> are hidden — there's no numeric scale to configure.</td></tr>
+    </table>
+
+    <h3>Labels tab</h3>
+    <table class="ctl wide">
+      <tr><td>What to Show</td><td>Same as Univariate, except the "Show value" toggle is relabeled <b>Show category</b>.</td></tr>
+      <tr><td>Map Labels / Map Takeaway / External Labels / Inline Labels / Adjust Label Position</td><td>Identical mechanics to Univariate — the state simply displays its category text instead of a number.</td></tr>
+    </table>
+  </div>
+
+  <!-- ══════════ ANNOTATIONS ══════════ -->
+  <div class="panel" id="panel-annotations">
+    <div class="mode-banner">Use this for <b>free-text notes on the map</b> — key findings, context, callouts — with no number or category driving anything. Think of it as sticky notes pinned to states.</div>
+
+    <div class="example-box">
+      <h4>Worked example — data in</h4>
+      <table>
+        <tr><th>State</th><th>Group</th><th>Note</th></tr>
+        <tr><td>Kerala</td><td>On track</td><td># Strong performer\nHigh coverage, low delay this quarter.</td></tr>
+        <tr><td>Bihar</td><td>Needs attention</td><td>Coverage improved but still **below target**.</td></tr>
+        <tr><td>Assam</td><td>Needs attention</td><td>Field visit planned for next month.</td></tr>
+      </table>
+      <p style="margin:2px 0 0;font-size:12.5px;color:#6a6f90">Typed into the Table (or pasted as <code>Kerala,Note text</code> with <code>\n</code> for line breaks). <code># </code> makes a bold heading line, <code>**below target**</code> renders bold.</p>
+      <h4>What you get — map out</h4>
+      <div class="result-flex">
+        <img class="example-img" src="examples/annotations-example.png" alt="Annotations example map: Kerala, Bihar, and Assam each with a draggable note box showing their text, with the heading and bold text rendered">
+        <div class="result">Each state with a note gets a draggable text box near its centroid, with its heading and body rendered per the mini-markdown above — shown here with the default "Distinct per state" coloring, so Kerala, Bihar, and Assam each get their own color. Overlapping boxes (Bihar and Assam are neighbors) auto-shift apart so neither is hidden behind the other. If Bihar and Assam were both put in a "Needs attention" Group and Annotation Fill switched to "Categorical (by Group)," they'd share one color instead, with a group legend on the map.</div>
+      </div>
+    </div>
+
+    <h3>Data tab</h3>
+    <table class="ctl wide">
+      <tr><td>Annotations Data table</td><td>Replaces "State Data" entirely in this mode. Columns: State/UT, <b>Group</b> (optional — used by the Categorical-by-Group color mode below), <b>Note</b> (supports <code>**bold**</code>, <code>*italic*</code>, <code>__underline__</code>, <code># heading</code>, <code>- bullet</code>). Click the small <b>&#10530;</b> button on any row to edit its note in a larger popup editor. <b>+ Row</b>, <b>Clear</b>, <b>Reset to Sample</b> buttons (no Undo in this table).</td></tr>
+      <tr><td>Paste CSV</td><td><code>State,Note text</code> pairs. Type a literal <code>\n</code> inside a cell for a line break within a note. Header row auto-detected. <b>Group is not set by import</b> — add it in the Table view afterward if needed.</td></tr>
+      <tr><td>Upload CSV</td><td>Pick <b>State/UT column</b> and <b>Note text column</b>.</td></tr>
+    </table>
+
+    <h3>Style tab</h3>
+    <table class="ctl wide">
+      <tr><td>Annotation Fill — Color mode</td><td><b>Distinct per state</b> (default): every annotated state gets its own palette color. <b>Single color</b>: every annotated state shares one flat color you pick — use when the color itself carries no meaning. <b>Categorical (by Group)</b>: colors follow the Group column, with a <b>Show group legend on map</b> toggle and the same <b>Legend layout</b> choice (Horizontal/Vertical/Grid) as Categorical mode — Horizontal here auto-wraps to a new row instead of running off the map.</td></tr>
+      <tr><td>Palette</td><td>Set2/Dark2/Paired/Pastel2 (ColorBrewer qualitative), used in Distinct and Categorical modes.</td></tr>
+      <tr><td>No-data fill</td><td>Fill color for states with no note.</td></tr>
+      <tr><td>Legend</td><td>Hidden in this mode — the "Show group legend on map" toggle above replaces it when using Categorical-by-Group coloring.</td></tr>
+      <tr><td>Other Colors</td><td>Same controls as every other mode. Map Takeaway is in the Labels tab.</td></tr>
+    </table>
+
+    <h3>Labels tab</h3>
+    <table class="ctl wide">
+      <tr><td>Annotation Text Style</td><td><b>Show note text on map</b> (turn off for a clean colored map that still shows full text on hover), <b>Show state name heading</b>, <b>State name size</b>, <b>Note text size</b>, <b>Line spacing</b>, <b>Wrap width</b> (characters per line — keep it tight so long notes don't overflow their box), <b>Text color</b>, <b>Text matches state color</b> checkbox, <b>Text opacity</b>.</td></tr>
+      <tr><td>Annotation Leader Lines</td><td><b>Show leader lines</b>, <b>Line color</b>, <b>Line thickness</b>.</td></tr>
+      <tr><td>Annotation Label Box</td><td><b>Label background box</b> toggle, <b>Box fill color</b>, <b>Fill opacity</b>, <b>Border color</b> (fallback, used only where per-state border-matches-color is off), <b>Border width</b>, <b>Padding</b>, <b>Corner radius</b>.</td></tr>
+      <tr><td>Adjust Annotation Position &amp; Color</td><td>Pick a <b>State</b>, nudge with <b>dx/dy</b> or drag its note box directly on the map (overlapping boxes auto-shift apart — vertically, then sideways). <b>No leader line (box only)</b>; <b>Hide this state's note on map</b> (still shows on hover); <b>State fill (override)</b> color + Reset button; <b>Label border matches state color</b> checkbox, with a <b>Custom border color</b> picker when unchecked.</td></tr>
+      <tr><td>Map Labels / Map Takeaway</td><td>Title, Subtitle, Source, Note and the takeaway box, the same as every other mode.</td></tr>
+      <tr><td>Hidden in this mode</td><td>What to Show / External Labels / Inline Labels / Adjust Label Position (the numeric-mode versions) don't apply here — replaced entirely by the four sections above.</td></tr>
+    </table>
+    <div class="tip"><b>Formatting inside a note:</b> <code># Heading text</code> at the start of a line for a bold heading, <code>- Bullet text</code> at the start of a line for a bullet point, <code>**bold**</code> for inline bold, <code>*italic*</code> for inline italic, <code>__underline__</code> for inline underline, <code>\n</code> in pasted/uploaded text for a line break.</div>
+  </div>
+
+  <!-- ══════════ BEST PRACTICES ══════════ -->
+  <div class="panel" id="panel-best-practices">
+    <div class="mode-banner">Practical habits that make maps easier to build, read, and trust — learned from how the tool is actually used.</div>
+
+    <h2>Working with data</h2>
+    <ul class="bp-list">
+      <li><b>Start from Reset to Sample</b> before pasting real data — it shows you the exact column shape each mode expects, so your paste lands correctly the first time.</li>
+      <li><b>Always check the match-info dots after import.</b> A red/unmatched dot means that state silently has no data on the map — it's easy to miss if you only glance at the map, not the table.</li>
+      <li><b>Watch for duplicate spellings resolving to one state</b> (e.g. "Kerala" and "Keralam" in two rows) — only the last one entered is kept; the map won't show an error, it'll just look like one row's data went missing.</li>
+      <li><b>Pick the mode to match your data's shape</b>, not the chart you had in mind — one number → Univariate, two numbers → Bivariate, a label → Categorical, prose → Annotations. Forcing the wrong mode (e.g. cramming two numbers into Categorical text) throws away what that mode is built for.</li>
+      <li><b>Check the edition before you export.</b> Rajasthan, Odisha and the India map each have two readings. The edition writes itself into Note so it prints with the map, and the status line warns when your rows fit the other reading better. A map with the wrong vintage looks right and is wrong.</li>
+      <li><b>Open the state rather than summing districts.</b> District data belongs on a district map. Pasting it onto the India map keeps one row per state and throws the rest away.</li>
+    </ul>
+
+    <h2>Choosing scales and colors</h2>
+    <ul class="bp-list">
+      <li><b>Use Diverging only when there's a real midpoint that matters</b> — a benchmark, a target, a zero line. If "more is simply more," Sequential is easier for readers to interpret at a glance.</li>
+      <li><b>Turn off Auto min/max when comparing several maps side by side</b>, and set the same manual Min/Max on all of them — otherwise identical colors on two maps can mean different values.</li>
+      <li><b>Keep the Bivariate grid at 3×3 unless you specifically need finer distinctions</b> — 4×4 and 5×5 pack more nuance in but the legend gets harder to read at a glance, especially in a printed report.</li>
+      <li><b>In Categorical, the cap keeps your most common categories distinct automatically</b> — rarer ones join "Other" on their own, ranked by how many states share each category, not by which one you typed first. If you want more (or fewer) than the default 7 kept distinct, adjust the cap directly in the Style tab instead of manually merging categories.</li>
+    </ul>
+
+    <h2>Decluttering and presenting</h2>
+    <ul class="bp-list">
+      <li><b>Turn off on-map value/note display for presentation-ready maps</b> (What to Show, or Show note text on map) and let the hover tooltip carry the detail — cleaner for screenshots and slides.</li>
+      <li><b>But remember static exports (PNG/SVG/Print) can't show hover tooltips.</b> If you've hidden values or notes from the map for cleanliness, make sure the number/text you need is actually visible in whatever export you plan to share — use <b>Interactive HTML</b> export instead if the recipient needs to hover for detail in a standalone file.</li>
+      <li><b>Drag first, fine-tune with dx/dy second.</b> Dragging a label or note roughly into place is faster than guessing pixel offsets — use the dx/dy fields afterward only for small precision nudges.</li>
+      <li><b>For Annotations, keep notes short and rely on Wrap width</b> rather than writing long paragraphs — a note that overflows its box looks worse than a short, clear one.</li>
+    </ul>
+
+    <h2>Protecting your work</h2>
+    <ul class="bp-list">
+      <li><b>Save a Project file before experimenting</b> with a setting you're unsure about, and again once you're happy with the result — Undo only covers the data table, not styling changes.</li>
+      <li><b>Use consistent Prefix/Suffix/decimal formatting across a series of maps</b> destined for the same report, so all the figures read the same way to your audience.</li>
+    </ul>
+  </div>
+
+  <!-- ══════════ REFERENCE ══════════ -->
+  <div class="panel" id="panel-reference">
+    <h2>Troubleshooting / FAQ</h2>
+    <dl class="faq">
+      <dt>A state or district isn't matching (red dot / greyed out on the map)</dt>
+      <dd>Check the spelling against the area's actual name, or for states use a letter code or 2-digit state code. Old names work, Orissa and Uttaranchal for states, and for districts every spelling that has ever been official, Aurangabad, Tuticorin, Bombay and so on. Genuine typos are not guessed at. Fix the text in the name column. The names that did not match are listed under the table.</dd>
+
+      <dt>It says a district is in more than one state</dt>
+      <dd>Two states in your region have a district with that name. Include a State column in your data, or write the name as <code>Hamirpur (UP)</code>.</dd>
+
+      <dt>District names are missing on my region map</dt>
+      <dd>Above 60 districts the map shows state names instead, because district labels would cover it. Hover to see a district, or turn on <i>Show district name</i> in the Labels tab.</dd>
+
+      <dt>None of my rows match</dt>
+      <dd>Usually the data is for the other level, states pasted while a state's districts are open, or districts pasted on the India map. The status line says so when it can tell. Go to the right map and paste again.</dd>
+
+      <dt>The status line says some rows fit the other edition</dt>
+      <dd>Your data was built on a different vintage from the one showing. Rajasthan data from 2023 or 2024 has districts that no longer exist, and 2025 data has fewer. Switch the <b>Edition</b> dropdown in the panel to the one named in the message and press Generate again. Nothing was lost, the rows simply had nowhere to land.</dd>
+
+      <dt>Rajasthan shows 41 districts but I expected 50</dt>
+      <dd>Nine districts created in 2023 were dissolved at the end of 2024, so the current edition has 41. Choose the 2023 to 2024 edition to see all 50. Anoopgarh's area is returned to Sri Ganganagar in the current edition, which is an approximation, since no source records how it was split.</dd>
+
+      <dt>Ladakh is missing from the state list</dt>
+      <dd>The India edition is set to Jammu and Kashmir including Ladakh. Switch it back to Ladakh separate in the Edition dropdown on the India map.</dd>
+
+      <dt>Two rows show the same state twice, or my totals look too low</dt>
+      <dd>Two rows resolving to the same area, whether two spellings (e.g. "Kerala" and "Keralam") or genuine duplicate rows, only keep the <i>last</i> one; the rest are silently dropped, not summed. DeshDash flags this automatically, so check the amber warning under the data table after loading. If the duplicates are district rows pasted onto the India map, open that state or region instead and plot them there. See "One row per area, aggregate first" above.</dd>
+
+      <dt>The map looks too cluttered</dt>
+      <dd>Turn off name/value/note display for individual states (see "Two ideas that apply in every mode" under Getting Started), or reduce what's shown by default in the Labels tab — you never lose the data, it's always on hover.</dd>
+
+      <dt>The legend is covering part of the map</dt>
+      <dd>Drag it. Every legend in every mode can be repositioned by clicking and dragging it directly.</dd>
+
+      <dt>Bivariate colors don't look right after changing the grid size</dt>
+      <dd>Click <i>Reset to preset default</i> in Style tab &rarr; Bivariate Grid &amp; Colors, or re-pick a palette preset — hand-edited corner colors stay as "Custom" until you do.</dd>
+
+      <dt>I switched modes and my data changed</dt>
+      <dd>Univariate and Bivariate share one table of figures. Categorical keeps its own table, so your figures are put aside while you work on categories and come back when you return. Annotations has its own table too. DeshDash never fills your own data with samples: an amber banner appears whenever the values on the map are placeholders.</dd>
+    </dl>
+
+    <h2>Export formats explained</h2>
+    <table>
+      <tr><th>Format</th><th>Best for</th></tr>
+      <tr><td>SVG</td><td>Further editing in Illustrator/Inkscape; infinitely scalable. A full-detail India or large-state map runs to a few MB, since it carries every boundary vertex.</td></tr>
+      <tr><td>PNG (2&times;)</td><td>Dropping straight into a report or slide deck; high-resolution raster.</td></tr>
+      <tr><td>Copy Image to Clipboard</td><td>Pasting directly into Word/PowerPoint/chat without saving a file first.</td></tr>
+      <tr><td>Interactive HTML</td><td>Sharing a standalone file where hovering states still shows the tooltip, viewable in any browser, no app needed.</td></tr>
+      <tr><td>Print / Save as PDF</td><td>Using your browser's own print dialog for a quick PDF.</td></tr>
+    </table>
+
+    <h2>About this build</h2>
+    <p>DeshDash is one app with four switchable modes for putting India data on a map, for all of India, a region or one state. Univariate and Bivariate handle numbers, Categorical handles named groups, and Annotations handles free text. Your data, once entered, carries between modes wherever it makes sense, and each level keeps its own, so you are not starting over when you switch.</p>
+    <p style="margin-top:10px">The geometry is built from the Local Government Directory's district boundaries, 785 districts current to 2023, dissolved into 36 states and UTs. It follows the official Indian depiction of Jammu and Kashmir, Ladakh and Arunachal Pradesh. District names carry the current official spellings, with every earlier spelling kept as an alias so older spreadsheets still match. Where more than one reading is defensible, the app offers both as editions rather than choosing for you.</p>
+    <p style="margin-top:10px;font-size:12.5px;color:#6a6f90"><b>Earlier history.</b> Version 1 was state-level only. It grew out of two separate tools, DeshDash for choropleths and LabelDash for free-text notes, and added Bivariate and Categorical. Version 2 added the district level, the editions, official-border geometry, Indian digit grouping and an accessibility pass. Version 2.1 fixed pasting and uploading, added 2-digit state codes, and gave the data area more room on small screens. Version 3 added region maps.</p>
+
+    <div class="tip"><b>Tip:</b> Save a project file before experimenting with a setting you're not sure about — it's the fastest way back to where you were.</div>
+  </div>
+
+</main>
+
+<footer>DeshDash Version 3.0, 17 December 2026.<br>Covers the Univariate, Categorical, Annotations and Bivariate modes for India, regions and single states, with editions where more than one reading is defensible.<br>Feedback and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</footer>
+
+<script>
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('panel-' + b.dataset.tab)?.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'instant'});
+}));
+</script>
+
+</body>
+</html>
