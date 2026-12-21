@@ -176,6 +176,13 @@ body[data-map="g"] #panel [data-for]:not([data-for*="g"]), body[data-map="n"] #p
 body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 /* ─── MAP ─── */
+#map-svg:focus { outline:none; }
+#map-svg:focus-visible { outline:2px solid #5b7cfa; outline-offset:3px; }
+#map-svg .kb-ring { fill:none; pointer-events:none; stroke-linejoin:round; }
+#map-svg .kb-ring.halo { stroke:#ffffff; stroke-width:5px; stroke-opacity:.9; }
+#map-svg .kb-ring.line { stroke:#ff6f00; stroke-width:2.5px; }
+#map-svg:not(:focus) .kb-ring { display:none; }
+@media print { #map-svg .kb-ring { display:none; } }
 #label-menu { position:fixed; z-index:1000; min-width:170px; background:#1a1a2e; color:#e8eaf6; border:1px solid #3a4a7a;
   border-radius:8px; padding:5px; box-shadow:0 6px 18px rgba(0,0,0,.45); font-size:13px; }
 #label-menu .lm-title { font-weight:700; padding:5px 9px 6px; color:#90caf9; border-bottom:1px solid #2c3560; margin-bottom:3px; }
@@ -262,7 +269,7 @@ body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 <div id="panel">
   <div id="panel-header" style="position:relative">
-    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.4</span><span id="level-badge">District mode</span></h1>
+    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.5</span><span id="level-badge">District mode</span></h1>
     <p>Maps of India by state, region or district</p>
     <a id="btn-help" href="help/index.html" target="_blank" rel="noopener" style="position:absolute;top:14px;right:16px;font-size:11px;font-weight:700;color:#8aabff;text-decoration:none;border:1px solid #3a4a7a;border-radius:12px;padding:4px 11px;background:#1a1a3a">&#10067; Help</a>
   </div>
@@ -594,7 +601,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
 <section class="sec" id="pick-box" data-for="12g">
 <h3>Which <span class="aws">states</span> to label</h3>
 <label class="two"><input type="checkbox" id="chk-pick-only" aria-label="Label only the states I choose"><span>Every <span class="aw">state</span></span><span>Only the ones I choose</span></label>
-<div class="fld"><label for="chk-pick-click">Click a <span class="aw">state</span> to label it</label><span class="help-q" tabindex="0" role="button" aria-label="Show help">?</span><span class="help-t">Click a <span class="aw">state</span> on the map to print its name and figure, and click again to take them away. Drag a label to move it. A double-click opens a closer map, where there is one.</span><input type="checkbox" id="chk-pick-click" checked></div>
+<div class="fld"><label for="chk-pick-click">Click a <span class="aw">state</span> to label it</label><span class="help-q" tabindex="0" role="button" aria-label="Show help">?</span><span class="help-t">Click a <span class="aw">state</span> on the map to print its name and figure, and click again to take them away. Drag a label to move it. A double-click opens a closer map, where there is one. From the keyboard, Tab to the map, move with the arrow keys and press Enter.</span><input type="checkbox" id="chk-pick-click" checked></div>
 <div class="fld" id="pick-ends"><label for="inp-pick-hi" id="pick-ends-label">Highest and lowest</label><span class="many"><label>Highest <input type="number" id="inp-pick-hi" min="0" max="30" step="1" value="0"></label><label>Lowest <input type="number" id="inp-pick-lo" min="0" max="30" step="1" value="0"></label></span></div>
 <div class="btn-group"><button class="btn btn-sm btn-secondary" id="btn-pick-undo" disabled title="Ctrl+Z">Undo label</button><button class="btn btn-sm btn-secondary" id="btn-pick-clear">Clear chosen labels</button></div><details class="more"><summary><span>More options</span><span>Fewer options</span></summary>
 <div class="fld"><label for="sel-pick-style">Chosen labels go</label><select id="sel-pick-style"><option value="auto">Where they fit best</option><option value="external">Always in a callout</option><option value="inline">Always inside</option></select></div>
@@ -779,7 +786,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
   <div id="app-signature" style="text-align:center;padding:5px 10px 6px;font-size:11px;color:#949bbf;background:#0f0f1e;border-top:1px solid #2a2a4a">
     Developed by <strong style="color:#8aabff">Anil Kumar Goyal</strong> &middot;
     <a href="https://www.linkedin.com/in/anil-kumar-goyal/" target="_blank" rel="noopener" style="color:#8aabff;text-decoration:none">LinkedIn</a>
-    <div style="margin-top:2px">Version 3.4 &middot; 21 December 2026 &middot;
+    <div style="margin-top:2px">Version 3.5 &middot; 21 December 2026 &middot;
       <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback" style="color:#8aabff;text-decoration:none">Send feedback</a></div>
   </div>
 </div>
@@ -803,6 +810,8 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
       <svg id="map-svg" style="display:block"></svg>
       <div id="legend-area"></div>
       <div id="label-menu" role="menu" aria-label="Label style" style="display:none"></div>
+      <div id="kb-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></div>
+      <p id="kb-help" hidden></p>
       <div id="map-hint" style="display:none;font-size:11.5px;color:#5a6078;text-align:center;padding:6px 0 2px"></div>
     </div>
   </div>
@@ -1062,7 +1071,12 @@ function wireAccessibility() {
     if (el && !el.getAttribute('aria-label')) el.setAttribute('aria-label', named[id]);
   });
   const svg = document.getElementById('map-svg');
-  if (svg && !svg.getAttribute('role')) svg.setAttribute('role', 'img');
+  if (svg) {
+    svg.setAttribute('role', 'application');
+    svg.setAttribute('aria-roledescription', 'map');
+    svg.setAttribute('tabindex', '0');
+    svg.setAttribute('aria-describedby', 'kb-help');
+  }
 }
 
 function districtsOf(st, edId) {
@@ -4010,7 +4024,7 @@ function drawMap() {
     .attr('width',W).attr('height',H)
     .attr('viewBox', '0 0 ' + W + ' ' + H)
     .attr('preserveAspectRatio', 'xMidYMid meet')
-    .attr('role', 'img')
+    .attr('role', 'application').attr('aria-roledescription', 'map')
     .attr('aria-label', (document.getElementById('inp-title').value || 'Map of India').trim());
   svg.selectAll('*').remove();
   svg.append('rect').attr('width',W).attr('height',H).attr('fill',C.bgColor||'#ffffff').attr('opacity',C.bgOpacity??1);
@@ -4122,6 +4136,7 @@ function drawMap() {
   closeLabelMenu();
   DRAW_PICKS = () => drawPicks(svg, path, W, TOP+3, H-BOT-3);
   LAST_PATH = path;
+  drawKbRing();
   renderLegend(svg, W, H, BOT, LEGEND_H);
 
   // Map takeaway box — one map-wide callout, independent of per-state labels.
@@ -4537,6 +4552,7 @@ const LABEL_MENU_ITEMS = [['inline', 'Inside'], ['external', 'In a callout'], ['
 function closeLabelMenu() {
   const m = document.getElementById('label-menu');
   if (m && m.style.display !== 'none') { m.style.display = 'none'; m.innerHTML = ''; }
+  if (KB_MENU) { KB_MENU = false; const s = document.getElementById('map-svg'); if (s) s.focus({ preventScroll: true }); }
 }
 function openLabelMenu(k, x, y) {
   if (VIZ_MODE === 'annotations') return;
@@ -4643,6 +4659,171 @@ function wireLabelMenu(svg) {
   addEventListener('scroll', closeLabelMenu, true);
   addEventListener('resize', closeLabelMenu);
 }
+// ── THE MAP FROM THE KEYBOARD, see build/patches/patch40_keyboard.py ────────
+let KB_KEY = null;        // canon() of the area in hand
+let KB_MENU = false;      // the style menu was opened from the keyboard
+let KB_SHOWING = false;   // the hint shows the keys while the map has keyboard focus
+function kbWord() { return byDistrict() ? 'district' : 'state'; }
+function kbHelpText() {
+  const w = kbWord(), opens = openWhat(), notes = VIZ_MODE === 'annotations';
+  const label = notes ? '' : !document.getElementById('chk-pick-click').checked ? ' Labelling by key is switched off in the Labels tab.'
+    : ' Enter adds or removes its label.';
+  return 'Arrow keys move from ' + w + ' to ' + w + '. Type a name to jump to it.' + label +
+    (opens ? ' Shift+Enter opens ' + opens + '.' : '') +
+    (notes ? '' : ' The menu key or Shift+F10 chooses how its label looks.');
+}
+function kbAreas() {
+  return Array.from(document.querySelectorAll('#map-svg path.sp')).map(function (p) {
+    const d = d3.select(p).datum();
+    return d && d.properties ? { el: p, f: d, key: canon(geoName(d)) } : null;
+  }).filter(Boolean);
+}
+function kbCentre(a) {
+  const c = LAST_PATH ? LAST_PATH.centroid(a.f) : [NaN, NaN];
+  if (!isNaN(c[0])) return c;
+  const b = a.el.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2];
+}
+function kbCurrent(list) {
+  list = list || kbAreas();
+  return list.find(a => a.key === KB_KEY) || null;
+}
+// The ring sits above the borders. No stroke of its own, so downloads draw nothing.
+function drawKbRing() {
+  const svg = document.getElementById('map-svg');
+  if (!svg) return;
+  svg.querySelectorAll('.kb-ring').forEach(e => e.remove());
+  const a = kbCurrent();
+  if (!a) return;
+  ['halo', 'line'].forEach(function (c) {
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    r.setAttribute('class', 'kb-ring ' + c);
+    r.setAttribute('fill', 'none');
+    r.setAttribute('d', a.el.getAttribute('d'));
+    svg.appendChild(r);
+  });
+}
+function kbSay(text) {
+  const live = document.getElementById('kb-live');
+  if (!live) return;
+  live.textContent = '';
+  setTimeout(function () { live.textContent = text; }, 30);
+}
+function kbDescribe(a) {
+  const lines = VIZ_MODE === 'annotations' ? [] : tooltipLines(a.f).filter(Boolean);
+  let s = tooltipName(a.f) + '. ' + (lines.length ? lines.join(', ') + '.' : VIZ_MODE === 'annotations' ? '' : 'No data.');
+  if (VIZ_MODE !== 'annotations') s += labelShown(a.key, a.f) ? ' Labelled.' : ' Not labelled.';
+  return s;
+}
+function kbShow(a, quiet) {
+  KB_KEY = a.key;
+  drawKbRing();
+  try { a.el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  const r = a.el.getBoundingClientRect();
+  a.el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  if (!quiet) kbSay(kbDescribe(a));
+}
+// The nearest area whose middle lies that way, favouring the straight line.
+function kbMove(dx, dy) {
+  const list = kbAreas();
+  if (!list.length) return;
+  const cur = kbCurrent(list);
+  if (!cur) { kbShow(kbStart(list)); return; }
+  const c = kbCentre(cur);
+  let best = null;
+  list.forEach(function (a) {
+    if (a === cur) return;
+    const p = kbCentre(a), vx = p[0] - c[0], vy = p[1] - c[1];
+    const along = vx * dx + vy * dy, across = Math.abs(vx * dy - vy * dx);
+    if (along <= 0.5 || across > along * 2.5) return;
+    const score = along + across * 2;
+    if (!best || score < best.score) best = { a: a, score: score };
+  });
+  if (best) kbShow(best.a); else kbSay('No ' + kbWord() + ' further that way. ' + kbDescribe(cur));
+}
+// Start in the middle of the map.
+function kbStart(list) {
+  const svg = document.getElementById('map-svg');
+  const W = Number(svg.getAttribute('width')) || 800, H = Number(svg.getAttribute('height')) || 800;
+  let best = null;
+  list.forEach(function (a) {
+    const p = kbCentre(a), d = Math.hypot(p[0] - W / 2, p[1] - H / 2);
+    if (!best || d < best.d) best = { a: a, d: d };
+  });
+  return best.a;
+}
+let KB_TYPED = '', KB_TYPED_AT = 0;
+function kbType(ch) {
+  const now = Date.now();
+  KB_TYPED = now - KB_TYPED_AT > 800 ? ch : KB_TYPED + ch;
+  KB_TYPED_AT = now;
+  const list = kbAreas().map(a => Object.assign(a, { name: tooltipName(a.f).toLowerCase() }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  // One letter again and again steps through the names that start with it.
+  const same = KB_TYPED.split('').every(c => c === KB_TYPED[0]);
+  const q = (same ? KB_TYPED[0] : KB_TYPED).toLowerCase(), cur = list.findIndex(a => a.key === KB_KEY);
+  const from = same ? cur + 1 : Math.max(cur, 0);
+  const order = list.slice(from).concat(list.slice(0, from));
+  const hit = order.find(a => a.name.startsWith(q));
+  if (hit) kbShow(hit); else kbSay('No ' + kbWord() + ' starts with ' + KB_TYPED + '.');
+}
+function wireKeyboard(svg) {
+  if (!svg) return;
+  svg.addEventListener('focus', function () {
+    if (!svg.matches(':focus-visible')) return;
+    KB_SHOWING = true; syncPick();
+    const list = kbAreas();
+    if (!list.length) { kbSay('Show the map first, then use the arrow keys.'); return; }
+    kbShow(kbCurrent(list) || kbStart(list));
+  });
+  svg.addEventListener('blur', function () {
+    if (!KB_SHOWING) return;
+    KB_SHOWING = false; syncPick();
+    if (!KB_MENU) document.getElementById('tt').style.display = 'none';
+  });
+  svg.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+Z and the browser's own keys
+    const k = e.key;
+    const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (!KB_SHOWING) { KB_SHOWING = true; syncPick(); }
+    if (dirs[k]) { e.preventDefault(); kbMove(dirs[k][0], dirs[k][1]); return; }
+    const list = kbAreas();
+    if (!list.length) return;
+    const cur = kbCurrent(list);
+    if (k === 'Escape') { document.getElementById('tt').style.display = 'none'; return; }
+    if (k === 'ContextMenu' || (k === 'F10' && e.shiftKey)) {
+      e.preventDefault();
+      const a = cur || kbStart(list);
+      if (VIZ_MODE === 'annotations') { kbSay('Notes maps have no labels.'); return; }
+      const r = a.el.getBoundingClientRect();
+      KB_MENU = true;
+      openLabelMenu(a.key, r.left + r.width / 2, r.top + r.height / 2);
+      if (document.getElementById('label-menu').style.display === 'none') KB_MENU = false;
+      return;
+    }
+    if (k === 'Enter' || k === ' ') {
+      e.preventDefault();
+      const a = cur || kbStart(list);
+      if (e.shiftKey && k === 'Enter') {
+        const to = openTarget(a.f);
+        if (!to) { kbSay('There is no closer map. ' + kbDescribe(a)); return; }
+        KB_KEY = null;
+        enterState(to.st, to.ed);
+        const first = kbAreas();
+        if (first.length) kbShow(kbStart(first), true);
+        kbSay('Opened ' + (LEVEL === 'state' ? stateLabel(CUR_STATE) : to.st) + '. ' + (first.length ? kbDescribe(kbCurrent(first)) : ''));
+        return;
+      }
+      if (VIZ_MODE === 'annotations') { kbSay('Notes maps have no labels. ' + kbDescribe(a)); return; }
+      if (!document.getElementById('chk-pick-click').checked) { kbSay('Labelling by key is switched off in the Labels tab.'); return; }
+      togglePick(a.key);
+      const again = kbCurrent();
+      if (again) kbShow(again, true);
+      kbSay(labelShown(a.key, a.f) ? 'Labelled. ' + tooltipName(a.f) + '.' : 'Label removed. ' + tooltipName(a.f) + '.');
+      return;
+    }
+    if (k.length === 1 && /\S/.test(k)) { e.preventDefault(); kbType(k); }
+  });
+}
 function syncPick() {
   const box = document.getElementById('pick-box');
   if (!box) return;
@@ -4657,7 +4838,9 @@ function syncPick() {
   const hint = document.getElementById('map-hint'), touch = matchMedia('(hover: none)').matches;
   const click = VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked;
   const opens = openWhat();
+  document.getElementById('kb-help').textContent = kbHelpText();
   hint.style.display = '';
+  if (KB_SHOWING) { hint.textContent = kbHelpText(); return; }
   hint.textContent = (touch ? 'Tap' : 'Hover over') + ' a ' + word + ' for its details.' +
     (click ? (touch ? ' Tap it again' : ' Click it') + ' to add or remove its label.' : '') +
     (opens ? ' ' + (touch ? 'Double-tap' : 'Double-click') + ' it to open ' + opens + '.' : '') +
@@ -5425,9 +5608,16 @@ function buildGrids() {
 }
 
 // ── EXPORT ────────────────────────────────────────────────────────────────
+function mapForExport(s) {
+  const c = s.cloneNode(true);
+  c.querySelectorAll('.kb-ring').forEach(e => e.remove());
+  c.setAttribute('role', 'img');
+  ['tabindex', 'aria-roledescription', 'aria-describedby'].forEach(a => c.removeAttribute(a));
+  return new XMLSerializer().serializeToString(c);
+}
 function exportSVG() {
   const s=document.getElementById('map-svg');
-  const str='<?xml version="1.0" encoding="UTF-8"?>\n'+(new XMLSerializer().serializeToString(s));
+  const str='<?xml version="1.0" encoding="UTF-8"?>\n'+(mapForExport(s));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([str],{type:'image/svg+xml'}));
   a.download='india_map.svg'; a.click(); URL.revokeObjectURL(a.href);
@@ -5439,7 +5629,7 @@ function rasterizeMapToCanvas() {
   return new Promise((resolve, reject) => {
     const s=document.getElementById('map-svg');
     const svgW=parseInt(s.getAttribute('width')), svgH=parseInt(s.getAttribute('height'));
-    const str=new XMLSerializer().serializeToString(s);
+    const str=mapForExport(s);
     const canvas=document.createElement('canvas');
     canvas.width=svgW*2; canvas.height=svgH*2;
     const ctx=canvas.getContext('2d'); ctx.scale(2,2);
@@ -5514,7 +5704,7 @@ function exportHTML() {
   const s=document.getElementById('map-svg');
   const clickable = VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked;
   const spare = clickable ? spareLabels(s) : null;
-  const svgStr=new XMLSerializer().serializeToString(s);
+  const svgStr=mapForExport(s);
   if (spare) spare.remove();
   const title=escapeHTML(document.getElementById('inp-title').value||'India Map');
   const html=`<!DOCTYPE html>
@@ -7096,6 +7286,14 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Clicked the wrong one? Press <b>Undo label</b> in the Labels tab, or Ctrl+Z. It goes back one step at a time, through clicks, drags and Clear chosen labels.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
     <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
+  <details id="q-keys"><summary>Use the map from the keyboard</summary><div>
+    <p>Press Tab until the map has a blue outline. The area in hand gets an orange ring, and its details show as they do under the mouse. A screen reader reads them out.</p>
+    <ul><li><b>Arrow keys</b> move to the next state or district that way.</li>
+      <li><b>Type a name</b> to jump to it. Press the same letter again for the next name with that letter.</li>
+      <li><b>Enter</b> or <b>Space</b> adds or removes its label, like a click.</li>
+      <li><b>Shift+Enter</b> opens it, like a double-click.</li>
+      <li>The <b>menu key</b> or <b>Shift+F10</b> opens the label style menu. Move in it with the arrow keys, choose with Enter, and leave with Escape.</li>
+      <li><b>Ctrl+Z</b> undoes the last label change.</li></ul></div></details>
   <details id="q-move"><summary>Move, hide or restyle a label</summary><div>
     <p>Right-click a state, a district or its label. On a phone, press and hold it. A small menu offers <b>Inside</b>, <b>In a callout</b>, <b>Hide</b> and <b>As the app decides</b>. Choosing a style for an area without a label also labels it.</p>
     <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
@@ -7252,7 +7450,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.4, 21 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.5, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
@@ -7364,6 +7562,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   };
   if (svg) svg.addEventListener('pointerdown', function (e) { touched = e.pointerType === 'touch'; }, true);
   wireLabelMenu(svg);
+  wireKeyboard(svg);
   if (svg) svg.addEventListener('click', function (e) {
     if (Date.now() - LABEL_CLICKED_AT < 120) return;
     if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
