@@ -269,7 +269,7 @@ body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 <div id="panel">
   <div id="panel-header" style="position:relative">
-    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.6</span><span id="level-badge">District mode</span></h1>
+    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.7</span><span id="level-badge">District mode</span></h1>
     <p>Maps of India by state, region or district</p>
     <a id="btn-help" href="help/index.html" target="_blank" rel="noopener" style="position:absolute;top:14px;right:16px;font-size:11px;font-weight:700;color:#8aabff;text-decoration:none;border:1px solid #3a4a7a;border-radius:12px;padding:4px 11px;background:#1a1a3a">&#10067; Help</a>
   </div>
@@ -798,7 +798,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
   <div id="app-signature" style="text-align:center;padding:5px 10px 6px;font-size:11px;color:#949bbf;background:#0f0f1e;border-top:1px solid #2a2a4a">
     Developed by <strong style="color:#8aabff">Anil Kumar Goyal</strong> &middot;
     <a href="https://www.linkedin.com/in/anil-kumar-goyal/" target="_blank" rel="noopener" style="color:#8aabff;text-decoration:none">LinkedIn</a>
-    <div style="margin-top:2px">Version 3.6 &middot; 21 December 2026 &middot;
+    <div style="margin-top:2px">Version 3.7 &middot; 21 December 2026 &middot;
       <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback" style="color:#8aabff;text-decoration:none">Send feedback</a></div>
   </div>
 </div>
@@ -5774,6 +5774,40 @@ function buildGrids() {
   make(DIV,'div-grid','divIdx');
 }
 
+// ── FILE NAMES, see build/patches/patch44_filenames.py ──────────────────────
+// What the map is called. The title, or else the map that is showing.
+function fileStem() {
+  const clean = s => String(s || '')
+    .replace(/[<>:"\/\\|?*\u0000-\u001f]/g, ' ')   // what Windows will not take
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[.\s]+|[.\s]+$/g, '');
+  let s = clean(document.getElementById('inp-title').value);
+  if (!s) s = clean(LEVEL === 'state' && CUR_STATE ? stateLabel(CUR_STATE) + ' districts'
+                  : LEVEL === 'region' && REGION ? REGION.name : 'India');
+  if (!s) s = 'India';
+  // Kept short, so that the folder, the time and the kind still fit a Windows path.
+  if (s.length > 80) s = s.slice(0, 80).replace(/[.\s]+$/, '');
+  return s;
+}
+// Local time to the minute, 2026-12-21_1435, so files sort as they were made.
+function fileStamp(d) {
+  d = d || new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+}
+function fileName(kind, ext) {
+  return fileStem() + '_' + kind + '_' + fileStamp() + (ext ? '.' + ext : '');
+}
+// "Save as PDF" in the print window names the file from the page title.
+let PRINT_TITLE = null;
+addEventListener('beforeprint', function () {
+  if (PRINT_TITLE === null) PRINT_TITLE = document.title;
+  document.title = fileName('map', '');
+});
+addEventListener('afterprint', function () {
+  if (PRINT_TITLE !== null) { document.title = PRINT_TITLE; PRINT_TITLE = null; }
+});
+
 // ── SLIDE FOR POWERPOINT, see build/patches/patch43_slide.py ──────────────
 const SLIDE_W = 1920, SLIDE_H = 1080, SLIDE_M = 72, SLIDE_FONT = "'Segoe UI', sans-serif";
 function slideOk() { return VIZ_MODE === 'univariate' || VIZ_MODE === 'bivariate'; }
@@ -6015,7 +6049,7 @@ function slideDownload(blob, name) {
 function exportSlideSVG() {
   const why = slideBlock(); if (why) { setStatus(why, 'warn'); return; }
   const str = '<?xml version="1.0" encoding="UTF-8"?>\n' + slideString(slideOpts());
-  slideDownload(new Blob([str], { type: 'image/svg+xml' }), 'india_slide.svg');
+  slideDownload(new Blob([str], { type: 'image/svg+xml' }), fileName('slide', 'svg'));
   setStatus('Slide drawing downloaded', 'ok');
 }
 function slideCanvas() {
@@ -6035,7 +6069,7 @@ function slideCanvas() {
 async function exportSlidePNG() {
   const why = slideBlock(); if (why) { setStatus(why, 'warn'); return; }
   const canvas = await slideCanvas();
-  canvas.toBlob(b => { slideDownload(b, 'india_slide.png'); setStatus('Slide picture downloaded', 'ok'); }, 'image/png');
+  canvas.toBlob(b => { slideDownload(b, fileName('slide', 'png')); setStatus('Slide picture downloaded', 'ok'); }, 'image/png');
 }
 function wireSlide() {
   document.getElementById('btn-slide-png').addEventListener('click', exportSlidePNG);
@@ -6057,7 +6091,7 @@ function exportSVG() {
   const str='<?xml version="1.0" encoding="UTF-8"?>\n'+(mapForExport(s));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([str],{type:'image/svg+xml'}));
-  a.download='india_map.svg'; a.click(); URL.revokeObjectURL(a.href);
+  a.download=fileName('map', 'svg'); a.click(); URL.revokeObjectURL(a.href);
 }
 // Shared by exportPNG() and copyPNGToClipboard() — rasterizes the current
 // map SVG onto a 2x canvas (actual SVG dimensions are the ground truth, they
@@ -6082,7 +6116,7 @@ async function exportPNG() {
   const canvas = await rasterizeMapToCanvas();
   canvas.toBlob(b=>{
     const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-    a.download='india_map.png'; a.click();
+    a.download=fileName('map', 'png'); a.click();
     URL.revokeObjectURL(a.href);
   },'image/png');
 }
@@ -6199,7 +6233,7 @@ if (${clickable}) (function(){
 <\/script></body></html>`;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-  a.download=(title.replace(/[^a-z0-9]/gi,'_')||'india_map')+'.html';
+  a.download=fileName('web', 'html');
   a.click(); URL.revokeObjectURL(a.href);
 }
 
@@ -6478,8 +6512,7 @@ function exportProject() {
   const blob = new Blob([JSON.stringify(project, null, 2)], {type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  const title=(document.getElementById('inp-title').value||'deshdash_project').replace(/[^a-z0-9]/gi,'_');
-  a.download=title+'.json';
+  a.download=fileName('project', 'json');
   a.click(); URL.revokeObjectURL(a.href);
 }
 function looksLikeSamples() {
@@ -7882,6 +7915,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Editable drawing (SVG)</td><td>For a designer. The file can be a few MB, as it has every border in full detail.</td></tr>
     <tr><td>Slide for PowerPoint</td><td>Map and ranked list on one 1920 by 1080 slide. List, How many, and List goes choose what it shows.</td></tr>
     <tr><td>Map width, Map height*</td><td>In pixels. Press Show map afterwards.</td></tr>
+    <tr><td>File names</td><td>Every download is named for the map, the kind of file, and the date and time, such as "Kerala GSDP 2024-25_slide_2026-12-21_1435.png". With no title, the name of the map shown is used. Save as PDF in the print window takes the same name.</td></tr>
     <tr><td>Save project, Open a saved project</td><td>Everything in one file (.json), to continue later. Projects from earlier versions open too.</td></tr></table></div></details>
 
   <h3>About</h3>
@@ -7899,7 +7933,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.6, 21 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.7, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
