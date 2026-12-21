@@ -269,7 +269,7 @@ body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 <div id="panel">
   <div id="panel-header" style="position:relative">
-    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.5</span><span id="level-badge">District mode</span></h1>
+    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.6</span><span id="level-badge">District mode</span></h1>
     <p>Maps of India by state, region or district</p>
     <a id="btn-help" href="help/index.html" target="_blank" rel="noopener" style="position:absolute;top:14px;right:16px;font-size:11px;font-weight:700;color:#8aabff;text-decoration:none;border:1px solid #3a4a7a;border-radius:12px;padding:4px 11px;background:#1a1a3a">&#10067; Help</a>
   </div>
@@ -700,6 +700,8 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
 <div class="fld wide"><label for="inp-subtitle">Second line</label><input type="text" id="inp-subtitle" placeholder="such as 2024-25"></div>
 <div class="fld wide"><label for="inp-source">Source</label><input type="text" id="inp-source" placeholder="such as Ministry of Finance"></div>
 <div class="fld wide"><label for="inp-note">Note</label><input type="text" id="inp-note" placeholder="such as Figures in ₹ crore"></div>
+<p class="hint">Drag the title, the source or the note on the map to move it.</p>
+<button type="button" class="btn btn-sm btn-secondary" id="btn-text-back" disabled>Put the text back</button>
 <details class="more"><summary><span>More options</span><span>Fewer options</span></summary>
 <div class="fld"><label for="sel-title-pos">Title goes</label><select id="sel-title-pos"><option value="overlay">On the map</option><option value="above">Above the map</option></select></div>
 <div id="title-pad-row" style="display:none">
@@ -770,6 +772,16 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
 <p class="hint">Press Show map to see the new size.</p>
 </details>
 </section>
+<section class="sec" id="slide-sec">
+<h3>Slide for PowerPoint</h3>
+<p class="hint">The map on one side and a ranked list on the other, with a line from each name to its area. 1920 by 1080, the size of a widescreen slide.</p>
+<div class="fld"><label for="sel-slide-set">List</label><select id="sel-slide-set"><option value="both">Highest and lowest</option><option value="top">Highest only</option><option value="bottom">Lowest only</option></select></div>
+<div class="fld"><label for="inp-slide-n">How many</label><input type="number" id="inp-slide-n" value="3" min="1" max="10" step="1"></div>
+<div class="fld"><label for="sel-slide-side">List goes</label><select id="sel-slide-side"><option value="left">On the left</option><option value="right">On the right</option></select></div>
+<div class="act"><button class="btn btn-primary btn-full" id="btn-slide-png">Slide picture (PNG)</button><span>Insert it in PowerPoint as a picture</span></div>
+<div class="act"><button class="btn btn-secondary btn-full" id="btn-slide-svg">Slide drawing (SVG)</button><span>For Illustrator, Inkscape or newer PowerPoint</span></div>
+<p class="hint" id="slide-hint"></p>
+</section>
 <section class="sec">
 <h3>Keep working on it later</h3>
 <div class="act"><button class="btn btn-secondary btn-full" id="btn-save-project">Save project</button><span>Data, colours, labels and title in one file</span></div>
@@ -786,7 +798,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
   <div id="app-signature" style="text-align:center;padding:5px 10px 6px;font-size:11px;color:#949bbf;background:#0f0f1e;border-top:1px solid #2a2a4a">
     Developed by <strong style="color:#8aabff">Anil Kumar Goyal</strong> &middot;
     <a href="https://www.linkedin.com/in/anil-kumar-goyal/" target="_blank" rel="noopener" style="color:#8aabff;text-decoration:none">LinkedIn</a>
-    <div style="margin-top:2px">Version 3.5 &middot; 21 December 2026 &middot;
+    <div style="margin-top:2px">Version 3.6 &middot; 21 December 2026 &middot;
       <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback" style="color:#8aabff;text-decoration:none">Send feedback</a></div>
   </div>
 </div>
@@ -1194,7 +1206,7 @@ const LEADERS_DEFAULT = JSON.parse(JSON.stringify(LEADERS));
 // actually fits. See drawLabels()/resolveOffsetKey().
 const MODE_OVERRIDE = {};
 // Labels for chosen districts, see build/patches/patch34_labels.py
-const PICK = {};
+const PICK = { nudge: {} };
 const PICK_MAX = 30;
 let PICKED = new Set();   // what the last draw labelled through PICK
 let PICK_AUTO = {};       // where the last draw put the ones nobody has dragged
@@ -1220,6 +1232,12 @@ function pickLoad(p) {
     return out;
   };
   PICK.on = marks(p.on); PICK.off = marks(p.off); PICK.at = places(p.at);
+  PICK.nudge = {};
+  Object.keys(p.nudge || {}).forEach(function (k) {
+    const a = p.nudge[k] || {};
+    if (typeof a.dx === 'number' && typeof a.dy === 'number' && isFinite(a.dx) && isFinite(a.dy))
+      PICK.nudge[k] = { dx: Math.round(a.dx), dy: Math.round(a.dy) };
+  });
   PICKED = new Set(); PICK_AUTO = places(p.auto); PICK_SIZE = String(p.size || '');
   syncPick();
 }
@@ -1519,6 +1537,7 @@ function stashStores() {
     picks: pickCopy(),
     leaders: JSON.parse(JSON.stringify(LEADERS)),
     legendDrag: JSON.parse(JSON.stringify(legendDrag)),
+    textDrag: JSON.parse(JSON.stringify(textDrag)),
     texts: texts,
     conf: conf,
     sample: sampleDataActive,
@@ -1534,6 +1553,7 @@ function restoreStores() {
   clearInto(MODE_OVERRIDE); clearInto(LEADERS); pickLoad(s && s.picks);
   legendDrag = { univariate:{dx:0,dy:0}, bivariate:{dx:0,dy:0},
                  categorical:{dx:0,dy:0}, annotations:{dx:0,dy:0} };
+  textDrag = textDragBlank();
   C_TEXT_KEYS.forEach(k => {
     C[k] = (k === 'showTakeaway') ? false
          : (k === 'takeawayPos') ? 'top-right'
@@ -1551,6 +1571,7 @@ function restoreStores() {
     Object.assign(MODE_OVERRIDE, s.modeOverride);
     Object.assign(LEADERS, s.leaders);
     legendDrag = s.legendDrag;
+    textDrag = textDragLoad(s.textDrag);
     Object.keys(s.texts).forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = s.texts[id];
@@ -1765,7 +1786,7 @@ function switchLevel(level, st, edId) {
   // Adding or removing a state keeps the districts already chosen. Where their
   // labels were dragged to belongs to the old outline, so that is left behind.
   const picks = region && LEVEL === 'region' && region.by === REGION.by &&
-    !LEVEL_STASH[regionKey(region)] ? Object.assign(pickCopy(), { at: {}, auto: {} }) : null;
+    !LEVEL_STASH[regionKey(region)] ? Object.assign(pickCopy(), { at: {}, auto: {}, nudge: {} }) : null;
   if (level !== 'state') RETURN_REGION = null;
   else if (LEVEL !== 'state') RETURN_REGION = LEVEL === 'region' ? REGION : null;
   LEVEL = level;
@@ -2878,6 +2899,47 @@ let legendDrag = { univariate:{dx:0,dy:0}, bivariate:{dx:0,dy:0}, categorical:{d
 // pattern as the map takeaway box and annotation note boxes: accumulate
 // event.dx/dy while dragging, commit to legendDrag[mode] and re-render on
 // drop so the offset survives the next Generate/Refresh.
+// The title block, the source and the note, see build/patches/patch42_drag_text.py
+const TEXT_DRAG_KEYS = ['title', 'source', 'note'];
+function textDragBlank() { return { title: {dx:0,dy:0}, source: {dx:0,dy:0}, note: {dx:0,dy:0} }; }
+let textDrag = textDragBlank();
+function textDragLoad(t) {
+  const out = textDragBlank();
+  TEXT_DRAG_KEYS.forEach(k => {
+    const a = t && t[k];
+    if (a && typeof a.dx === 'number' && typeof a.dy === 'number' && isFinite(a.dx) && isFinite(a.dy))
+      out[k] = { dx: Math.round(a.dx), dy: Math.round(a.dy) };
+  });
+  return out;
+}
+function textMoved() { return TEXT_DRAG_KEYS.some(k => textDrag[k].dx || textDrag[k].dy); }
+function syncTextBack() {
+  const b = document.getElementById('btn-text-back');
+  if (b) b.disabled = !textMoved();
+}
+const TEXT_DRAG_SAID = { title: 'Moved the title', source: 'Moved the source', note: 'Moved the note' };
+function makeTextDraggable(g, key) {
+  const off = textDrag[key];
+  g.attr('transform', `translate(${off.dx},${off.dy})`).style('cursor','grab');
+  const pos = {x: off.dx, y: off.dy};
+  g.call(d3.drag()
+    .on('start', function(){ d3.select(this).raise().style('cursor','grabbing'); })
+    .on('drag', function(event){
+      pos.x += event.dx; pos.y += event.dy;
+      d3.select(this).attr('transform', `translate(${pos.x},${pos.y})`);
+    })
+    .on('end', function(){
+      d3.select(this).style('cursor','grab');
+      // A press that never moved is no click on the map under the text.
+      LABEL_CLICKED_AT = Date.now();
+      if (Math.hypot(pos.x - off.dx, pos.y - off.dy) < 2) { pos.x = off.dx; pos.y = off.dy; return; }
+      off.dx = Math.round(pos.x); off.dy = Math.round(pos.y);
+      syncTextBack();
+      doGenerate();
+      setStatus(TEXT_DRAG_SAID[key] + '. Put the text back is in the Title tab', 'ok');
+    })
+  );
+}
 function makeLegendDraggable(lg, mode) {
   const off = legendDrag[mode];
   lg.attr('transform', `translate(${off.dx},${off.dy})`).style('cursor','grab');
@@ -2906,6 +2968,7 @@ function dropMap() {
   document.getElementById('map-render').style.display = 'none';
   document.getElementById('map-empty').style.display = '';
   mapGenerated = false;
+  syncSlide();
 }
 
 // ── UTILS ──────────────────────────────────────────────────────────────────
@@ -4129,8 +4192,8 @@ function drawMap() {
   // Source and Note at bottom of SVG
   if (src||note) {
     const fy=H-5;
-    if (src)  svg.append('text').attr('x',PAD_X).attr('y',fy).attr('font-size',8.5).attr('font-family',"'Segoe UI',sans-serif").attr('fill','#888').text('Source: '+src);
-    if (note) svg.append('text').attr('x',W-PAD_X).attr('y',fy).attr('text-anchor','end').attr('font-size',8.5).attr('font-family',"'Segoe UI',sans-serif").attr('fill','#888').text('Note: '+note);
+    if (src)  { const sg = svg.append('g').attr('class','map-source'); makeTextDraggable(sg, 'source'); sg.append('text').attr('x',PAD_X).attr('y',fy).attr('font-size',8.5).attr('font-family',"'Segoe UI',sans-serif").attr('fill','#888').text('Source: '+src); }
+    if (note) { const ng = svg.append('g').attr('class','map-note'); makeTextDraggable(ng, 'note'); ng.append('text').attr('x',W-PAD_X).attr('y',fy).attr('text-anchor','end').attr('font-size',8.5).attr('font-family',"'Segoe UI',sans-serif").attr('fill','#888').text('Note: '+note); }
   }
 
   closeLabelMenu();
@@ -4157,9 +4220,11 @@ function drawMap() {
   // Cache for updateTitles() to reuse (live title/subtitle edits without full re-render)
   lastTOP = TOP; lastLandTopY = landTopY;
   drawTitleOverlay(svg, W, title, sub, TOP, landTopY);
+  syncTextBack();
 
   document.getElementById('legend-area').innerHTML='';
   mapGenerated=true; mapSeen=true;
+  syncSlide();
 }
 
 // Shared by renderMap() and updateTitles() so title placement never drifts between
@@ -4170,6 +4235,7 @@ function drawTitleOverlay(svg, W, title, sub, TOP, landTopY) {
   svg.select('.title-overlay').remove();
   if (!title && !sub) return;
   const tg = svg.append('g').attr('class','title-overlay');
+  makeTextDraggable(tg, 'title');
   const above = C.titlePos==='above';
   const hasTwo = !!(title&&sub);
   const titleH = 17*1.2, subH = 11*1.2, gap = hasTwo?4:0;
@@ -4315,7 +4381,10 @@ function drawLabels(svg,proj,path,W,H,scale) {
       const key = existingKey || (LEADERS[cn] = mode === 'external' ? outwardOffset(feat) : {dx:0,dy:0}, cn);
       drawLeader(lg,cx,cy,dn,dv,LEADERS[key],W,H,fillHex,placer,key);
     } else {
-      drawInline(lg,cx,cy,dn,dv,fillHex);
+      const nd = PICK.nudge && PICK.nudge[cn];
+      const ix = cx + (nd ? nd.dx : 0), iy = cy + (nd ? nd.dy : 0);
+      drawInline(lg,ix,iy,dn,dv,fillHex);
+      dragInline(lg, cn, feat, path, cx, cy, ix, iy);
     }
   });
 }
@@ -4530,9 +4599,11 @@ function togglePick(k) {
     : ': labelled. Drag the label to move it, or click again to remove it'), 'ok');
 }
 let LABEL_CLICKED_AT = 0;
+let AREA_PRESS = null;   // the click rule, set where the map's clicks are wired
 function clickLabel(k) {
-  if (VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked) togglePick(k);
   LABEL_CLICKED_AT = Date.now();   // the click event that follows is this same press
+  const d = geoData.features.find(o => canon(geoName(o)) === k);
+  if (d && AREA_PRESS) AREA_PRESS(k, d);
 }
 // What a double-click opens on this map, in words, or '' where it opens nothing.
 function openWhat() {
@@ -4572,6 +4643,14 @@ function openLabelMenu(k, x, y) {
     b.addEventListener('click', function (e) { e.stopPropagation(); closeLabelMenu(); setLabelMode(k, it[0]); });
     m.appendChild(b);
   });
+  if (labelMoved(k) && labelShown(k, f)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'menuitem'); b.dataset.mode = 'back';
+    b.style.borderTop = '1px solid #2c3560'; b.style.marginTop = '3px';
+    b.textContent = 'Put it back';
+    b.addEventListener('click', function (e) { e.stopPropagation(); closeLabelMenu(); setLabelMode(k, 'back'); });
+    m.appendChild(b);
+  }
   m.style.display = 'block';
   m.style.left = Math.max(4, Math.min(x + 2, innerWidth - m.offsetWidth - 6)) + 'px';
   m.style.top = Math.max(4, Math.min(y + 2, innerHeight - m.offsetHeight - 6)) + 'px';
@@ -4586,11 +4665,13 @@ function setLabelMode(k, mode) {
   const f = geoData.features.find(o => canon(geoName(o)) === k);
   if (!f) return;
   labelHistoryPush();
-  if (mode === 'hidden') {
+  if (mode === 'back') {
+    putLabelBack(k);
+  } else if (mode === 'hidden') {
     MODE_OVERRIDE[k] = 'hidden';
     delete PICK.on[k]; delete PICK.at[k];
   } else {
-    if (mode === 'auto') delete MODE_OVERRIDE[k]; else MODE_OVERRIDE[k] = mode;
+    if (mode === 'auto') { delete MODE_OVERRIDE[k]; if (!defaultLeaders()[k]) delete LEADERS[k]; } else MODE_OVERRIDE[k] = mode;
     if (mode === 'inline') delete PICK.at[k];   // a dragged spot belongs to a callout
     delete PICK.off[k];
     // A style for an area with no label labels it too.
@@ -4601,7 +4682,7 @@ function setLabelMode(k, mode) {
   if (sel) sel.value = k;
   doGenerate();
   leaderLoadState();
-  const said = { inline: 'label inside', external: 'label in a callout', hidden: 'label hidden', auto: 'label placed by the app' }[mode];
+  const said = { back: 'label back where the app put it', inline: 'label inside', external: 'label in a callout', hidden: 'label hidden', auto: 'label placed by the app' }[mode];
   if (mapGenerated) setStatus(tooltipName(f) + ', ' + said + '. Ctrl+Z undoes it', 'ok');
 }
 function wireLabelMenu(svg) {
@@ -4670,7 +4751,7 @@ function kbHelpText() {
     : ' Enter adds or removes its label.';
   return 'Arrow keys move from ' + w + ' to ' + w + '. Type a name to jump to it.' + label +
     (opens ? ' Shift+Enter opens ' + opens + '.' : '') +
-    (notes ? '' : ' The menu key or Shift+F10 chooses how its label looks.');
+    (notes ? '' : ' The menu key or Shift+F10 chooses how its label looks. Alt with an arrow key moves its label.');
 }
 function kbAreas() {
   return Array.from(document.querySelectorAll('#map-svg path.sp')).map(function (p) {
@@ -4766,6 +4847,45 @@ function kbType(ch) {
   const hit = order.find(a => a.name.startsWith(q));
   if (hit) kbShow(hit); else kbSay('No ' + kbWord() + ' starts with ' + KB_TYPED + '.');
 }
+let KB_NUDGE = { key: null, at: 0 };
+function kbNudge(dir, step) {
+  const a = kbCurrent();
+  if (!a) return;
+  const k = a.key;
+  if (VIZ_MODE === 'annotations') { kbSay('Notes maps have no labels.'); return; }
+  if (!labelShown(k, a.f)) { kbSay('It has no label to move. Press Enter to label it.'); return; }
+  const dx = dir[0] * step, dy = dir[1] * step, now = Date.now();
+  const fresh = !(KB_NUDGE.key === k && now - KB_NUDGE.at < 1500);
+  let did = true;
+  const push = () => { if (fresh) labelHistoryPush(); };
+  if (PICKED.has(k)) {
+    const cur = PICK.at[k] || PICK_AUTO[k];
+    if (!cur) did = false;
+    else { push(); PICK.at[k] = Object.assign({}, cur, { mid: true, dx: cur.dx + dx, dy: cur.dy + dy }); }
+  } else {
+    const g = Array.from(document.querySelectorAll('#map-svg g.area-label')).find(e => e.getAttribute('data-key') === k);
+    if (g && g.querySelector('.label-drag-box') && LEADERS[k]) { push(); LEADERS[k].dx += dx; LEADERS[k].dy += dy; }
+    else if (g) { push(); const n = PICK.nudge[k] || { dx: 0, dy: 0 }; PICK.nudge[k] = { dx: n.dx + dx, dy: n.dy + dy }; }
+    else did = false;
+  }
+  if (!did) { kbSay('This label moves with the mouse only. Drag it, or make it a callout first.'); return; }
+  KB_NUDGE = { key: k, at: now };
+  doGenerate();
+  leaderLoadState();
+  const again = kbCurrent();
+  if (again) kbShow(again, true);
+  if (fresh) kbSay('Moving the label of ' + tooltipName(a.f) + '. Ctrl+Z puts it back.');
+}
+function wireTextBack() {
+  const b = document.getElementById('btn-text-back');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    textDrag = textDragBlank();
+    syncTextBack();
+    if (mapGenerated) doGenerate();
+    setStatus('The title, source and note are back where the app put them', 'ok');
+  });
+}
 function wireKeyboard(svg) {
   if (!svg) return;
   svg.addEventListener('focus', function () {
@@ -4781,9 +4901,10 @@ function wireKeyboard(svg) {
     if (!KB_MENU) document.getElementById('tt').style.display = 'none';
   });
   svg.addEventListener('keydown', function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+Z and the browser's own keys
     const k = e.key;
     const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (e.altKey && !e.ctrlKey && !e.metaKey && dirs[k]) { e.preventDefault(); kbNudge(dirs[k], e.shiftKey ? 16 : 4); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+Z and the browser's own keys
     if (!KB_SHOWING) { KB_SHOWING = true; syncPick(); }
     if (dirs[k]) { e.preventDefault(); kbMove(dirs[k][0], dirs[k][1]); return; }
     const list = kbAreas();
@@ -5077,6 +5198,52 @@ function outwardOffset(f) {
   const c = d3.geoCentroid(f), cen = d3.geoCentroid({ type: 'FeatureCollection', features: geoData.features });
   const vx = c[0] - cen[0], vy = cen[1] - c[1], m = Math.hypot(vx, vy), R = 78;   // SVG y grows downward
   return m < 1e-6 ? { dx: R, dy: 0 } : { dx: Math.round(vx / m * R), dy: Math.round(vy / m * R) };
+}
+// ── ONE DRAG RULE FOR EVERY LABEL, see build/patches/patch41_drag_all.py ────
+// An inside label moved within its area stays inside. Moved off it, it becomes
+// a callout with a line back. A press that never moved is a click on the area.
+function dragInline(lg, key, f, path, cx, cy, ix, iy) {
+  if (!lg.node().firstChild) return;   // nothing was printed
+  const pos = { x: 0, y: 0 };
+  lg.style('cursor', 'grab').call(d3.drag()
+    .on('start', function () { d3.select(this).style('cursor', 'grabbing'); })
+    .on('drag', function (e) { pos.x += e.dx; pos.y += e.dy; lg.attr('transform', 'translate(' + pos.x + ',' + pos.y + ')'); })
+    .on('end', function () {
+      d3.select(this).style('cursor', 'grab');
+      if (Math.hypot(pos.x, pos.y) < 4) { lg.attr('transform', null); clickLabel(key); return; }
+      const nx = ix + pos.x, ny = iy + pos.y;
+      const inside = document.createElement('canvas').getContext('2d').isPointInPath(new Path2D(path(f)), nx, ny);
+      labelHistoryPush();
+      if (inside) {
+        PICK.nudge[key] = { dx: Math.round(nx - cx), dy: Math.round(ny - cy) };
+      } else {
+        delete PICK.nudge[key];
+        MODE_OVERRIDE[key] = 'external';
+        LEADERS[key] = { dx: Math.round(nx - cx), dy: Math.round(ny - cy) };
+      }
+      const sel = document.getElementById('sel-leader-state');
+      if (sel) sel.value = key;
+      doGenerate();
+      leaderLoadState();
+      setStatus(tooltipName(f) + (inside ? ', label moved. Ctrl+Z undoes it'
+        : ', label is now a callout. Right-click it to put it back inside'), 'ok');
+    }));
+}
+// Has this label been moved from where the app put it?
+function labelMoved(k) {
+  if ((PICK.nudge && PICK.nudge[k]) || PICK.at[k]) return true;
+  if (MODE_OVERRIDE[k] === 'inline' || MODE_OVERRIDE[k] === 'external') return true;
+  if (!LEADERS[k]) return false;
+  const base = defaultLeaders()[k];
+  return !base || base.dx !== LEADERS[k].dx || base.dy !== LEADERS[k].dy;
+}
+// Back to what the app does, in style as well as place. A drag off the area
+// made it a callout, so its style goes back too.
+function putLabelBack(k) {
+  delete PICK.nudge[k]; delete PICK.at[k]; delete PICK_AUTO[k];
+  if (MODE_OVERRIDE[k] !== 'hidden') delete MODE_OVERRIDE[k];
+  const base = defaultLeaders()[k];
+  if (base) LEADERS[k] = JSON.parse(JSON.stringify(base)); else delete LEADERS[k];
 }
 function drawInline(g,cx,cy,name,val,fillHex,chars) {
   const nc = C.autoInColor ? autoTextColor(fillHex) : C.inColor;
@@ -5607,6 +5774,276 @@ function buildGrids() {
   make(DIV,'div-grid','divIdx');
 }
 
+// ── SLIDE FOR POWERPOINT, see build/patches/patch43_slide.py ──────────────
+const SLIDE_W = 1920, SLIDE_H = 1080, SLIDE_M = 72, SLIDE_FONT = "'Segoe UI', sans-serif";
+function slideOk() { return VIZ_MODE === 'univariate' || VIZ_MODE === 'bivariate'; }
+function slideOpts() {
+  const n = parseInt(document.getElementById('inp-slide-n').value, 10);
+  return {
+    set: document.getElementById('sel-slide-set').value,
+    n: isFinite(n) ? Math.max(1, Math.min(10, n)) : 3,
+    side: document.getElementById('sel-slide-side').value === 'right' ? 'right' : 'left'
+  };
+}
+// Every area with a figure, highest first. Ties keep alphabetical order.
+function slideRanked() {
+  return geoData.features.map(f => ({ f: f, key: canon(geoName(f)), name: tooltipName(f), raw: lookupVal(f) }))
+    .filter(r => r.raw !== null && r.raw !== '' && !isNaN(r.raw))
+    .map(r => Object.assign(r, { v: Number(r.raw) }))
+    .sort((a, b) => b.v - a.v || a.name.localeCompare(b.name))
+    .map((r, i) => Object.assign(r, { rank: i + 1 }));
+}
+function slideGroups(set, n) {
+  const all = slideRanked();
+  if (!all.length) return [];
+  if (set === 'top') { const k = Math.min(n, all.length); return [{ head: 'Highest ' + k, rows: all.slice(0, k) }]; }
+  if (set === 'bottom') { const k = Math.min(n, all.length); return [{ head: 'Lowest ' + k, rows: all.slice(-k).reverse() }]; }
+  // Two groups never share an area, and stay readable on one slide.
+  const k = Math.max(1, Math.min(n, 6, Math.floor(all.length / 2)));
+  if (all.length < 2) return [{ head: 'Highest 1', rows: all }];
+  return [{ head: 'Highest ' + k, rows: all.slice(0, k) }, { head: 'Lowest ' + k, rows: all.slice(-k).reverse() }];
+}
+// Shrinks text to fit a width, then cuts it short with an ellipsis.
+let SLIDE_CTX = null;
+function slideFit(text, weight, size, maxW, minSize) {
+  SLIDE_CTX = SLIDE_CTX || document.createElement('canvas').getContext('2d');
+  const w = s => { SLIDE_CTX.font = weight + ' ' + s + 'px ' + SLIDE_FONT; return SLIDE_CTX.measureText(text).width; };
+  let s = size;
+  while (s > minSize && w(s) > maxW) s -= 1;
+  if (w(s) <= maxW) return { text: text, size: s };
+  let t = text;
+  SLIDE_CTX.font = weight + ' ' + s + 'px ' + SLIDE_FONT;
+  while (t.length > 1 && SLIDE_CTX.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return { text: t.trimEnd() + '…', size: s };
+}
+function slideTextWidth(text, weight, size) {
+  SLIDE_CTX = SLIDE_CTX || document.createElement('canvas').getContext('2d');
+  SLIDE_CTX.font = weight + ' ' + size + 'px ' + SLIDE_FONT;
+  return SLIDE_CTX.measureText(text).width;
+}
+// Dark text on a light fill, light text on a dark one.
+function slideInk(fill) {
+  const c = d3.color(fill);
+  if (!c) return '#1a1a2e';
+  const { r, g, b } = c.rgb(), lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.36 ? '#1a1a2e' : '#ffffff';
+}
+// Returns the y where the slide's body can start.
+function slideHeader(svg, box, title, sub) {
+  let y = box.y;
+  if (title) {
+    const t = slideFit(title, 700, 46, box.w, 30);
+    svg.append('text').attr('class', 'slide-title').attr('x', box.x).attr('y', y + t.size)
+      .attr('font-size', t.size).attr('font-weight', 700).attr('fill', '#1a1a2e').text(t.text);
+    y += t.size * 1.3;
+  }
+  if (sub) {
+    const s = slideFit(sub, 400, 26, box.w, 18);
+    svg.append('text').attr('class', 'slide-sub').attr('x', box.x).attr('y', y + s.size)
+      .attr('font-size', s.size).attr('fill', '#5a5f80').text(s.text);
+    y += s.size * 1.4;
+  }
+  return title || sub ? y + 18 : box.y;
+}
+// Returns the y where the footer starts.
+function slideFooter(svg, box, srcText, noteText) {
+  if (!srcText && !noteText) return box.bottom;
+  const y = box.bottom - 10, half = box.w / 2 - 20;
+  svg.append('line').attr('x1', box.x).attr('x2', box.x + box.w).attr('y1', y - 34).attr('y2', y - 34)
+    .attr('stroke', '#e3e6ef').attr('stroke-width', 1.5);
+  if (srcText) { const t = slideFit('Source: ' + srcText, 400, 19, noteText ? half : box.w, 14);
+    svg.append('text').attr('class', 'slide-source').attr('x', box.x).attr('y', y).attr('font-size', t.size).attr('fill', '#6b7080').text(t.text); }
+  if (noteText) { const t = slideFit('Note: ' + noteText, 400, 19, srcText ? half : box.w, 14);
+    svg.append('text').attr('class', 'slide-note').attr('x', box.x + box.w).attr('y', y).attr('text-anchor', 'end').attr('font-size', t.size).attr('fill', '#6b7080').text(t.text); }
+  return y - 40;
+}
+// The map alone, fitted to its box. Returns the path it was drawn with.
+function slideMap(svg, box, listed) {
+  const proj = d3.geoMercator().fitExtent([[box.x, box.y], [box.x + box.w, box.y + box.h]], geoData);
+  const path = d3.geoPath().projection(proj);
+  const k = Math.max(1, Math.min(1.6, box.w / C.W));
+  const g = svg.append('g').attr('class', 'slide-map');
+  g.append('g').selectAll('path').data(geoData.features).join('path')
+    .attr('d', path).attr('fill', d => getColor(d)).attr('stroke', 'none');
+  const mesh = borderMeshes();
+  if (C.borderWidth > 0) g.append('path').attr('d', path(mesh.interior)).attr('fill', 'none')
+    .attr('stroke', C.borderColor).attr('stroke-width', C.borderWidth * k).attr('stroke-linejoin', 'round');
+  if (mesh.states) g.append('path').attr('d', path(mesh.states)).attr('fill', 'none')
+    .attr('stroke', C.borderColor).attr('stroke-width', Math.max(1.6, C.borderWidth * 3) * k).attr('stroke-linejoin', 'round');
+  g.append('path').attr('d', path(mesh.exterior)).attr('fill', 'none')
+    .attr('stroke', C.borderColor).attr('stroke-width', Math.max(0.8, C.borderWidth * 1.6) * k).attr('stroke-linejoin', 'round');
+  const hi = g.append('g').attr('class', 'slide-listed');
+  listed.forEach(f => hi.append('path').attr('d', path(f)).attr('fill', 'none')
+    .attr('stroke', '#1a1a2e').attr('stroke-width', 2.4).attr('stroke-linejoin', 'round'));
+  return path;
+}
+// The app's own legend, drawn as on the map and scaled up. Its height first.
+// The grid of a Two figures legend is tall already, so it grows less.
+function slideLegendScale() { return VIZ_MODE === 'bivariate' ? 1.5 : 2; }
+function slideLegendHeight() {
+  if (!C.showLegend) return 0;
+  if (VIZ_MODE === 'bivariate') {
+    const yLen = (biAxisLabelY() + ' →').length * 11 * 0.62;
+    return (Math.max(biLegendGeometry(biScale?.n || 3).gridH, yLen) + 35) * slideLegendScale();
+  }
+  return 52 * slideLegendScale();
+}
+function slideLegend(svg, box) {
+  if (!box.h) return;
+  const s = slideLegendScale(), w = box.w / s, h = box.h / s;
+  const holder = svg.append('g').attr('class', 'slide-legend').attr('transform', `translate(${box.x},${box.y}) scale(${s})`);
+  const keepDrag = legendDrag, keepPos = C.legendPos;
+  legendDrag = { univariate:{dx:0,dy:0}, bivariate:{dx:0,dy:0}, categorical:{dx:0,dy:0}, annotations:{dx:0,dy:0} };
+  C.legendPos = 'center';
+  try { renderLegend(holder, w, h, h, h); }
+  finally { legendDrag = keepDrag; C.legendPos = keepPos; }
+  holder.selectAll('*').style('cursor', null);
+}
+// The ranked list, with a line from each box to its area.
+function slideColumn(svg, box, groups, side, path) {
+  const total = groups.reduce((s, g) => s + g.rows.length, 0);
+  if (!total) return;
+  const headH = 48, groupGap = groups.length > 1 ? 24 : 0;
+  const avail = box.h - groups.length * headH - groupGap;
+  const gap = Math.max(8, Math.min(16, Math.floor(avail / total * 0.16)));
+  const rowH = Math.max(40, Math.min(92, Math.floor((avail + gap) / total) - gap));
+  const two = VIZ_MODE === 'bivariate' && rowH >= 66;
+  const used = groups.length * headH + groupGap + total * (rowH + gap) - gap;
+  let y = box.y + Math.max(0, (box.h - used) / 2);
+  const ctx = document.createElement('canvas').getContext('2d');
+  const lines = svg.append('g').attr('class', 'slide-leaders');
+  const list = svg.append('g').attr('class', 'slide-list');
+  const fs = Math.max(18, Math.min(30, Math.round(rowH * (two ? 0.3 : 0.38))));
+  const pad = 16, r = Math.min(rowH * 0.34, 24);
+  groups.forEach((grp, gi) => {
+    if (gi) y += groupGap;
+    list.append('text').attr('class', 'slide-head').attr('x', box.x + 4).attr('y', y + 30)
+      .attr('font-size', 24).attr('font-weight', 700).attr('fill', '#5a5f80').attr('letter-spacing', 0.5).text(grp.head);
+    y += headH;
+    grp.rows.forEach(row => {
+      const fill = getColor(row.f), cy = y + rowH / 2;
+      const g = list.append('g').attr('class', 'slide-box').attr('data-key', row.key);
+      g.append('rect').attr('x', box.x).attr('y', y).attr('width', box.w).attr('height', rowH).attr('rx', Math.min(14, rowH / 3))
+        .attr('fill', '#ffffff').attr('stroke', '#cfd4e2').attr('stroke-width', 1.5);
+      const bx = box.x + pad + r;
+      g.append('circle').attr('cx', bx).attr('cy', cy).attr('r', r).attr('fill', fill).attr('stroke', '#1a1a2e').attr('stroke-opacity', 0.25);
+      const rk = String(row.rank);
+      g.append('text').attr('class', 'slide-rank').attr('x', bx).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'middle')
+        .attr('font-size', Math.round(r * (rk.length > 2 ? 0.7 : 0.9))).attr('font-weight', 700).attr('fill', slideInk(fill)).text(rk);
+      const tx = bx + r + 14, right = box.x + box.w - pad;
+      const vals = dispVal(row.f, { ignoreToggles: true });
+      if (two) {
+        const n = slideFit(row.name, 700, fs, right - tx, 15);
+        g.append('text').attr('class', 'slide-name').attr('x', tx).attr('y', cy - 4).attr('font-size', n.size).attr('font-weight', 700).attr('fill', '#1a1a2e').text(n.text);
+        const v = slideFit(vals.join('   ·   '), 400, Math.round(fs * 0.82), right - tx, 13);
+        g.append('text').attr('class', 'slide-val').attr('x', tx).attr('y', cy + v.size + 2).attr('font-size', v.size).attr('fill', '#3a3f60').text(v.text);
+      } else {
+        const vText = vals.join('  ·  '), vSize = VIZ_MODE === 'bivariate' ? Math.round(fs * 0.8) : fs;
+        const vw = Math.min(slideTextWidth(vText, 700, vSize), (right - tx) * 0.55);
+        const v = slideFit(vText, 700, vSize, vw + 1, 13);
+        g.append('text').attr('class', 'slide-val').attr('x', right).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'end')
+          .attr('font-size', v.size).attr('font-weight', 700).attr('fill', '#1a1a2e').text(v.text);
+        const n = slideFit(row.name, 600, fs, right - tx - vw - 18, 14);
+        g.append('text').attr('class', 'slide-name').attr('x', tx).attr('y', cy).attr('dy', '0.35em')
+          .attr('font-size', n.size).attr('font-weight', 600).attr('fill', '#1a1a2e').text(n.text);
+      }
+      // The line leaves from the side that faces the map.
+      const shape = new Path2D(path(row.f));
+      const at = pointInside(row.f, path, (px, py) => ctx.isPointInPath(shape, px, py));
+      if (at && !isNaN(at[0]) && !isNaN(at[1])) {
+        const ex = side === 'left' ? box.x + box.w : box.x, elbow = ex + (side === 'left' ? 26 : -26);
+        const d = `M${ex},${cy}L${elbow},${cy}L${at[0]},${at[1]}`;
+        const lg = lines.append('g').attr('class', 'slide-leader').attr('data-key', row.key);
+        lg.append('path').attr('d', d).attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.85).attr('stroke-width', 4).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+        lg.append('path').attr('d', d).attr('fill', 'none').attr('stroke', '#2b3050').attr('stroke-width', 2).attr('stroke-linejoin', 'round');
+        lg.append('circle').attr('cx', at[0]).attr('cy', at[1]).attr('r', 5).attr('fill', '#2b3050').attr('stroke', '#ffffff').attr('stroke-width', 2);
+      }
+      y += rowH + gap;
+    });
+  });
+}
+// Puts the parts together. The svg sits in the page while it is built, so that
+// text can be measured, and the caller removes it.
+function buildSlide(opts) {
+  const W = SLIDE_W, H = SLIDE_H, M = SLIDE_M;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + W + 'px;height:' + H + 'px;overflow:hidden';
+  document.body.appendChild(host);
+  const svg = d3.select(host).append('svg').attr('xmlns', 'http://www.w3.org/2000/svg')
+    .attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+    .attr('font-family', SLIDE_FONT).attr('role', 'img');
+  const title = document.getElementById('inp-title').value.trim(), sub = document.getElementById('inp-subtitle').value.trim();
+  svg.attr('aria-label', title || 'Map of India');
+  svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#ffffff');
+  const top = slideHeader(svg, { x: M, y: M - 16, w: W - 2 * M }, title, sub);
+  const bottom = slideFooter(svg, { x: M, w: W - 2 * M, bottom: H - 30 },
+    document.getElementById('inp-source').value.trim(), document.getElementById('inp-note').value.trim()) - 16;
+  const colW = 600, gap = 80;
+  const colX = opts.side === 'left' ? M : W - M - colW;
+  const mapX = opts.side === 'left' ? M + colW + gap : M, mapW = W - 2 * M - colW - gap;
+  const legH = slideLegendHeight();
+  const mapBox = { x: mapX, y: top + 10, w: mapW, h: bottom - top - 10 - (legH ? legH + 14 : 0) };
+  const groups = slideGroups(opts.set, opts.n);
+  const listed = [].concat(...groups.map(g => g.rows.map(r => r.f)));
+  const path = slideMap(svg, mapBox, listed);
+  slideLegend(svg, { x: mapX, y: mapBox.y + mapBox.h + 14, w: mapW, h: legH });
+  slideColumn(svg, { x: colX, y: top + 10, w: colW, h: bottom - top - 10 }, groups, opts.side, path);
+  return { node: svg.node(), host: host, groups: groups };
+}
+function slideString(opts) {
+  const s = buildSlide(opts);
+  try { return new XMLSerializer().serializeToString(s.node); }
+  finally { s.host.remove(); }
+}
+// Says what stands in the way of a slide, or nothing.
+function slideBlock() {
+  if (!mapGenerated) return 'Press Show map first.';
+  if (!slideOk()) return 'A slide ranks figures, so it is for One figure and Two figures maps.';
+  if (!slideRanked().length) return 'There are no figures to rank yet.';
+  return '';
+}
+function syncSlide() {
+  const why = slideBlock(), h = document.getElementById('slide-hint');
+  ['btn-slide-png', 'btn-slide-svg'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !!why; });
+  if (h) h.textContent = why || (document.getElementById('sel-slide-set').value === 'both' ? 'Highest and lowest lists up to 6 of each.' : '');
+}
+function slideDownload(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportSlideSVG() {
+  const why = slideBlock(); if (why) { setStatus(why, 'warn'); return; }
+  const str = '<?xml version="1.0" encoding="UTF-8"?>\n' + slideString(slideOpts());
+  slideDownload(new Blob([str], { type: 'image/svg+xml' }), 'india_slide.svg');
+  setStatus('Slide drawing downloaded', 'ok');
+}
+function slideCanvas() {
+  return new Promise((resolve, reject) => {
+    const str = slideString(slideOpts());
+    const canvas = document.createElement('canvas');
+    canvas.width = SLIDE_W; canvas.height = SLIDE_H;
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, SLIDE_W, SLIDE_H);
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }));
+    img.onload = () => { c.drawImage(img, 0, 0, SLIDE_W, SLIDE_H); URL.revokeObjectURL(url); resolve(canvas); };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+async function exportSlidePNG() {
+  const why = slideBlock(); if (why) { setStatus(why, 'warn'); return; }
+  const canvas = await slideCanvas();
+  canvas.toBlob(b => { slideDownload(b, 'india_slide.png'); setStatus('Slide picture downloaded', 'ok'); }, 'image/png');
+}
+function wireSlide() {
+  document.getElementById('btn-slide-png').addEventListener('click', exportSlidePNG);
+  document.getElementById('btn-slide-svg').addEventListener('click', exportSlideSVG);
+  ['sel-slide-set', 'inp-slide-n', 'sel-slide-side'].forEach(id => document.getElementById(id).addEventListener('change', syncSlide));
+  syncSlide();
+}
+
 // ── EXPORT ────────────────────────────────────────────────────────────────
 function mapForExport(s) {
   const c = s.cloneNode(true);
@@ -5955,7 +6392,7 @@ function restoreNumericSampleIfCorrupted() {
 // if the map hasn't been generated yet, C would still hold stale defaults.
 const PROJECT_CONTROL_IDS = [
   'inp-title','inp-subtitle','inp-source','inp-note','sel-title-pos','rng-tpad',
-  'inp-mw','inp-mh',
+  'inp-mw','inp-mh','sel-slide-set','inp-slide-n','sel-slide-side',
   'inp-pre','inp-suf','sel-dec','chk-thou','sel-group',
   'chk-sn','chk-sv','chk-ab','chk-pick-click','sel-pick-style','chk-rg-names',
   'chk-ll','clr-ll','rng-lt',
@@ -6033,6 +6470,7 @@ function exportProject() {
     biShowX: document.getElementById('bi-chk-show-x')?.checked ?? true,
     biShowY: document.getElementById('bi-chk-show-y')?.checked ?? true,
     legendDrag: legendDrag,
+    textDrag: textDrag,
     annotations: annRows,
     annotationOffsets: annotationOffsets,
     annotationColorOverrides: annotationColorOverrides,
@@ -6123,6 +6561,7 @@ function importProject(data) {
   document.getElementById('bi-chk-show-x').checked = data.biShowX ?? true;
   document.getElementById('bi-chk-show-y').checked = data.biShowY ?? true;
   if (data.legendDrag) Object.assign(legendDrag, data.legendDrag);
+  textDrag = textDragLoad(data.textDrag);
 
   document.getElementById('tbody').innerHTML='';
   data.rows.forEach(r=>addRow(r.state||'', r.val||'', r.val2||''));
@@ -7231,7 +7670,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <ul>
     <li><b>The numbers you see at first are samples.</b> A yellow box says so. They go away as soon as you enter your own.</li>
     <li><b>Most changes show at once.</b> After new data or a new map size, press Show map.</li>
-    <li><b>You can drag things on the map.</b> Labels, the legend, notes and the message box all move with the mouse.</li>
+    <li><b>You can drag things on the map.</b> Labels, the title, the source, the legend, notes and the message box all move with the mouse.</li>
     <li><b>More options</b> opens the settings most maps do not need.</li>
     <li>The <b>&#9776;</b> button hides the panel, to show the map on the full screen.</li>
   </ul>
@@ -7286,6 +7725,12 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Clicked the wrong one? Press <b>Undo label</b> in the Labels tab, or Ctrl+Z. It goes back one step at a time, through clicks, drags and Clear chosen labels.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
     <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
+  <details id="q-slide"><summary>Make a slide for PowerPoint</summary><div>
+    <p>Open the Download tab and find <b>Slide for PowerPoint</b>. The slide puts the map on one side and a ranked list on the other. Each name sits in a box with its rank and figure, and a line runs from the box to its area.</p>
+    <p>Under <b>List</b>, choose the highest, the lowest, or both. With both, the slide shows two groups, Highest and Lowest, up to 6 of each. The highest run from the top down. The lowest start with the lowest of all. The number in each box is the area's rank among all areas with a figure.</p>
+    <p><b>List goes</b> puts the list on the left or the right. The title, second line, source, note and legend come from your map.</p>
+    <p><b>Slide picture (PNG)</b> is 1920 by 1080, the size of a widescreen slide. In PowerPoint, insert it as a picture and stretch it to fill the slide. <b>Slide drawing (SVG)</b> is the same slide as a drawing.</p>
+    <p>A slide ranks figures, so it is for One figure and Two figures maps. With two figures, the list is ranked by the first and shows both.</p></div></details>
   <details id="q-keys"><summary>Use the map from the keyboard</summary><div>
     <p>Press Tab until the map has a blue outline. The area in hand gets an orange ring, and its details show as they do under the mouse. A screen reader reads them out.</p>
     <ul><li><b>Arrow keys</b> move to the next state or district that way.</li>
@@ -7293,10 +7738,12 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
       <li><b>Enter</b> or <b>Space</b> adds or removes its label, like a click.</li>
       <li><b>Shift+Enter</b> opens it, like a double-click.</li>
       <li>The <b>menu key</b> or <b>Shift+F10</b> opens the label style menu. Move in it with the arrow keys, choose with Enter, and leave with Escape.</li>
+      <li><b>Alt</b> with an arrow key moves the label of the area in hand a little. Add <b>Shift</b> for a bigger step.</li>
       <li><b>Ctrl+Z</b> undoes the last label change.</li></ul></div></details>
   <details id="q-move"><summary>Move, hide or restyle a label</summary><div>
     <p>Right-click a state, a district or its label. On a phone, press and hold it. A small menu offers <b>Inside</b>, <b>In a callout</b>, <b>Hide</b> and <b>As the app decides</b>. Choosing a style for an area without a label also labels it.</p>
-    <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
+    <p>Drag any label, whether it sits inside its area or in a callout. Moved within its area, it stays inside. Dragged off its area, it becomes a callout with a line back. To undo a move, press Ctrl+Z, or right-click the label and choose <b>Put it back</b>. That returns it to the place and style the app chose.</p>
+    <p>To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
   <details id="q-colour"><summary>Choose colours that suit the figures</summary><div>
     <ul><li><b>More of something</b>, such as people or rupees: use <b>Low to high</b>.</li>
       <li><b>Above and below a middle</b>, such as growth around zero or a target: use <b>A middle to two sides</b>.</li>
@@ -7420,7 +7867,8 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Change one label*</td><td>Show it inside, in a callout or not at all, move it, or leave out its line. A note can also have its own colours.</td></tr></table></div></details>
 
   <details id="s-title"><summary>Title</summary><div><table class="set">
-    <tr><td>Title, Second line, Source, Note</td><td>Printed on the map and in every download.</td></tr>
+    <tr><td>Title, Second line, Source, Note</td><td>Printed on the map and in every download. Drag them on the map to move them. The title and its second line move together.</td></tr>
+    <tr><td>Put the text back</td><td>Returns the title, source and note to where the app put them.</td></tr>
     <tr><td>Title goes*</td><td>On the map, or above it with more space.</td></tr>
     <tr><td>Show the legend, Position, Width*</td><td>You can also drag the legend.</td></tr>
     <tr><td>Arrange*</td><td>For groups, in a row, a column or a grid. Use a column or grid for long names.</td></tr>
@@ -7432,6 +7880,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Print or PDF</td><td>Through the print window of your browser.</td></tr>
     <tr><td>Web page</td><td>A map in one file that shows details when pointed at. A click shows or hides a label.</td></tr>
     <tr><td>Editable drawing (SVG)</td><td>For a designer. The file can be a few MB, as it has every border in full detail.</td></tr>
+    <tr><td>Slide for PowerPoint</td><td>Map and ranked list on one 1920 by 1080 slide. List, How many, and List goes choose what it shows.</td></tr>
     <tr><td>Map width, Map height*</td><td>In pixels. Press Show map afterwards.</td></tr>
     <tr><td>Save project, Open a saved project</td><td>Everything in one file (.json), to continue later. Projects from earlier versions open too.</td></tr></table></div></details>
 
@@ -7450,7 +7899,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.5, 21 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.6, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
@@ -7545,9 +7994,10 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   // A press that travels more than a few pixels is a label drag, not a click
   // on a state, so it must not drill in.
   let downAt = null;
+  // Capture, so that a press on a label, which d3.drag keeps to itself, counts too.
   if (svg) svg.addEventListener('mousedown', function (e) {
     downAt = [e.clientX, e.clientY];
-  });
+  }, true);
   // One rule on every map. A click labels, a double-click opens. A click waits
   // DOUBLE_MS before it labels, so that the second click of a double-click can
   // cancel it. With a finger there is no hovering, so the first tap only shows
@@ -7563,6 +8013,8 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   if (svg) svg.addEventListener('pointerdown', function (e) { touched = e.pointerType === 'touch'; }, true);
   wireLabelMenu(svg);
   wireKeyboard(svg);
+  wireTextBack();
+  wireSlide();
   if (svg) svg.addEventListener('click', function (e) {
     if (Date.now() - LABEL_CLICKED_AT < 120) return;
     if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
@@ -7578,7 +8030,10 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     if (!t) return;
     const d = d3.select(t).datum();
     if (!d) return;
-    const key = canon(geoName(d)), now = Date.now();
+    AREA_PRESS(canon(geoName(d)), d);
+  });
+  AREA_PRESS = function (key, d) {
+    const now = Date.now();
     const again = lastTap === key, quick = again && now - lastAt < DOUBLE_MS;
     lastTap = key; lastAt = now;
     if (quick) {
@@ -7594,7 +8049,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     if (!canLabel || (touched && !again)) return;
     if (touched) { togglePick(key); return; }
     waiting = { key: key, timer: setTimeout(labelNow, DOUBLE_MS) };
-  });
+  };
 
   // addRow() writes values into the markup rather than dispatching input, so
   // this only fires on a real edit, not on seeding.

@@ -92,7 +92,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <ul>
     <li><b>The numbers you see at first are samples.</b> A yellow box says so. They go away as soon as you enter your own.</li>
     <li><b>Most changes show at once.</b> After new data or a new map size, press Show map.</li>
-    <li><b>You can drag things on the map.</b> Labels, the legend, notes and the message box all move with the mouse.</li>
+    <li><b>You can drag things on the map.</b> Labels, the title, the source, the legend, notes and the message box all move with the mouse.</li>
     <li><b>More options</b> opens the settings most maps do not need.</li>
     <li>The <b>&#9776;</b> button hides the panel, to show the map on the full screen.</li>
   </ul>
@@ -147,6 +147,12 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Clicked the wrong one? Press <b>Undo label</b> in the Labels tab, or Ctrl+Z. It goes back one step at a time, through clicks, drags and Clear chosen labels.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
     <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
+  <details id="q-slide"><summary>Make a slide for PowerPoint</summary><div>
+    <p>Open the Download tab and find <b>Slide for PowerPoint</b>. The slide puts the map on one side and a ranked list on the other. Each name sits in a box with its rank and figure, and a line runs from the box to its area.</p>
+    <p>Under <b>List</b>, choose the highest, the lowest, or both. With both, the slide shows two groups, Highest and Lowest, up to 6 of each. The highest run from the top down. The lowest start with the lowest of all. The number in each box is the area's rank among all areas with a figure.</p>
+    <p><b>List goes</b> puts the list on the left or the right. The title, second line, source, note and legend come from your map.</p>
+    <p><b>Slide picture (PNG)</b> is 1920 by 1080, the size of a widescreen slide. In PowerPoint, insert it as a picture and stretch it to fill the slide. <b>Slide drawing (SVG)</b> is the same slide as a drawing.</p>
+    <p>A slide ranks figures, so it is for One figure and Two figures maps. With two figures, the list is ranked by the first and shows both.</p></div></details>
   <details id="q-keys"><summary>Use the map from the keyboard</summary><div>
     <p>Press Tab until the map has a blue outline. The area in hand gets an orange ring, and its details show as they do under the mouse. A screen reader reads them out.</p>
     <ul><li><b>Arrow keys</b> move to the next state or district that way.</li>
@@ -154,10 +160,12 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
       <li><b>Enter</b> or <b>Space</b> adds or removes its label, like a click.</li>
       <li><b>Shift+Enter</b> opens it, like a double-click.</li>
       <li>The <b>menu key</b> or <b>Shift+F10</b> opens the label style menu. Move in it with the arrow keys, choose with Enter, and leave with Escape.</li>
+      <li><b>Alt</b> with an arrow key moves the label of the area in hand a little. Add <b>Shift</b> for a bigger step.</li>
       <li><b>Ctrl+Z</b> undoes the last label change.</li></ul></div></details>
   <details id="q-move"><summary>Move, hide or restyle a label</summary><div>
     <p>Right-click a state, a district or its label. On a phone, press and hold it. A small menu offers <b>Inside</b>, <b>In a callout</b>, <b>Hide</b> and <b>As the app decides</b>. Choosing a style for an area without a label also labels it.</p>
-    <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
+    <p>Drag any label, whether it sits inside its area or in a callout. Moved within its area, it stays inside. Dragged off its area, it becomes a callout with a line back. To undo a move, press Ctrl+Z, or right-click the label and choose <b>Put it back</b>. That returns it to the place and style the app chose.</p>
+    <p>To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
   <details id="q-colour"><summary>Choose colours that suit the figures</summary><div>
     <ul><li><b>More of something</b>, such as people or rupees: use <b>Low to high</b>.</li>
       <li><b>Above and below a middle</b>, such as growth around zero or a target: use <b>A middle to two sides</b>.</li>
@@ -281,7 +289,8 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Change one label*</td><td>Show it inside, in a callout or not at all, move it, or leave out its line. A note can also have its own colours.</td></tr></table></div></details>
 
   <details id="s-title"><summary>Title</summary><div><table class="set">
-    <tr><td>Title, Second line, Source, Note</td><td>Printed on the map and in every download.</td></tr>
+    <tr><td>Title, Second line, Source, Note</td><td>Printed on the map and in every download. Drag them on the map to move them. The title and its second line move together.</td></tr>
+    <tr><td>Put the text back</td><td>Returns the title, source and note to where the app put them.</td></tr>
     <tr><td>Title goes*</td><td>On the map, or above it with more space.</td></tr>
     <tr><td>Show the legend, Position, Width*</td><td>You can also drag the legend.</td></tr>
     <tr><td>Arrange*</td><td>For groups, in a row, a column or a grid. Use a column or grid for long names.</td></tr>
@@ -293,6 +302,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Print or PDF</td><td>Through the print window of your browser.</td></tr>
     <tr><td>Web page</td><td>A map in one file that shows details when pointed at. A click shows or hides a label.</td></tr>
     <tr><td>Editable drawing (SVG)</td><td>For a designer. The file can be a few MB, as it has every border in full detail.</td></tr>
+    <tr><td>Slide for PowerPoint</td><td>Map and ranked list on one 1920 by 1080 slide. List, How many, and List goes choose what it shows.</td></tr>
     <tr><td>Map width, Map height*</td><td>In pixels. Press Show map afterwards.</td></tr>
     <tr><td>Save project, Open a saved project</td><td>Everything in one file (.json), to continue later. Projects from earlier versions open too.</td></tr></table></div></details>
 
@@ -311,7 +321,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.5, 21 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.6, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
