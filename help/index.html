@@ -130,7 +130,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>By state there is no limit. By district a region can have up to 10 states, as more would be too small to read.</p>
     <p>You can paste a file for the whole country. Rows for other states are left out, and the message says how many. The file needs a column with the state for this.</p></div></details>
   <details id="q-state"><summary>Map one state by district</summary><div>
-    <p>Press <b>One state</b> and choose it, or click a state on the map of India. Then enter data as usual, one row for each district. The Back button takes you back, and the data on each map is kept.</p></div></details>
+    <p>Press <b>One state</b> and choose it, or double-click a state on the map of India. On a region map, double-click a state, or one of its districts, to open that state on its own. Then enter data as usual, one row for each district. The Back button takes you back, and the data on each map is kept.</p></div></details>
   <details id="q-same"><summary>Handle districts with the same name</summary><div>
     <p>Aurangabad, Balrampur, Bijapur, Bilaspur, Hamirpur and Pratapgarh are each in two states. If your region has both, add a column with the state to your data, or write <code>Hamirpur (UP)</code>. DeshDash never guesses, it tells you which name is unclear.</p></div></details>
   <details id="q-edition"><summary>Pick the right edition, such as Rajasthan with 41 or 50 districts</summary><div>
@@ -141,12 +141,13 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Choose the one your data was made for. If your rows fit the other edition better, the message at the bottom says so. The edition is written in the Note on the map, until you write a note of your own.</p></div></details>
 
   <h3>Make it easy to read</h3>
-  <details id="q-few"><summary>Label only a few districts</summary><div>
-    <p>On any district map, open the Labels tab and choose <b>Only the ones I choose</b>. Then click the districts you want. Click one again to take its label away.</p>
+  <details id="q-few"><summary>Label only a few states or districts</summary><div>
+    <p>On any map, open the Labels tab and choose <b>Only the ones I choose</b>. Then click the states or districts you want. Click one again to take its label away. A click on the map always labels. A double-click opens the map below it.</p>
+    <p>The India map starts with every state labelled. There a click hides that one label, and the next click brings it back. <b>Clear chosen labels</b> undoes all your clicks at once.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
-    <p>If a district is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the district. On a phone, the first tap shows the details and the second adds the label.</p></div></details>
+    <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
   <details id="q-move"><summary>Move or hide a label</summary><div>
-    <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. On a district map you can also just click the label.</p></div></details>
+    <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
   <details id="q-colour"><summary>Choose colours that suit the figures</summary><div>
     <ul><li><b>More of something</b>, such as people or rupees: use <b>Low to high</b>.</li>
       <li><b>Above and below a middle</b>, such as growth around zero or a target: use <b>A middle to two sides</b>.</li>
@@ -259,10 +260,10 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Areas without data*, borders*, background*</td><td>The outer edge of the map is drawn thicker than the borders inside. On a region map by district, so are the borders of states.</td></tr></table></div></details>
 
   <details id="s-labels"><summary>Labels</summary><div><table class="set">
-    <tr><td>Every district, Only the ones I choose</td><td>On district maps.</td></tr>
-    <tr><td>Click a district to label it</td><td>Switch it off if you click labels by mistake.</td></tr>
+    <tr><td>Every state or district, Only the ones I choose</td><td>On every map.</td></tr>
+    <tr><td>Click a state or district to label it</td><td>Switch it off if you click labels by mistake. A double-click still opens a state.</td></tr>
     <tr><td>Label the top and bottom few</td><td>How many of the highest and lowest, up to 30 of each. If the next one has the same figure, the message says so.</td></tr>
-    <tr><td>Chosen labels go*</td><td>Inside the district, in a callout, or where they fit best.</td></tr>
+    <tr><td>Chosen labels go*</td><td>Inside the area, in a callout, or where they fit best.</td></tr>
     <tr><td>State names when districts are not labelled*</td><td>On region maps by district.</td></tr>
     <tr><td>What a label says</td><td>Name, figure, short names. For two figures, the figures are off at first, as two lines in every state are hard to read.</td></tr>
     <tr><td>How labels look*</td><td>Sizes and colours of text inside the areas, and of callouts with their lines and boxes. "Choose the text colour for me" writes light on dark and dark on light.</td></tr>
@@ -299,7 +300,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.2, 17 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.3, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));

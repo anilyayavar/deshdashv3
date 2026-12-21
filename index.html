@@ -176,6 +176,7 @@ body[data-map="g"] #panel [data-for]:not([data-for*="g"]), body[data-map="n"] #p
 body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 /* ─── MAP ─── */
+#map-svg { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 #map-area { flex: 1; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 12px; }
 #map-container { background: #fff; box-shadow: 0 4px 28px rgba(0,0,0,0.14); border-radius: 6px; display: inline-flex; flex-direction: column; align-items: center; padding: 14px 16px 10px; }
 #map-title { font-size: 18px; font-weight: 700; color: #1a1a2e; text-align: center; width: 100%; margin-bottom: 2px; font-family: 'Segoe UI', sans-serif; }
@@ -254,7 +255,7 @@ body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 <div id="panel">
   <div id="panel-header" style="position:relative">
-    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.2</span><span id="level-badge">District mode</span></h1>
+    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.3</span><span id="level-badge">District mode</span></h1>
     <p>Maps of India by state, region or district</p>
     <a id="btn-help" href="help/index.html" target="_blank" rel="noopener" style="position:absolute;top:14px;right:16px;font-size:11px;font-weight:700;color:#8aabff;text-decoration:none;border:1px solid #3a4a7a;border-radius:12px;padding:4px 11px;background:#1a1a3a">&#10067; Help</a>
   </div>
@@ -583,10 +584,10 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
 </section>
 </div>
 <div class="tab-content" id="tab-labels">
-<section class="sec" id="pick-box" data-for="12g" data-district>
+<section class="sec" id="pick-box" data-for="12g">
 <h3>Which <span class="aws">states</span> to label</h3>
-<label class="two"><input type="checkbox" id="chk-pick-only" aria-label="Label only the districts I choose"><span>Every district</span><span>Only the ones I choose</span></label>
-<div class="fld"><label for="chk-pick-click">Click a district to label it</label><span class="help-q" tabindex="0" role="button" aria-label="Show help">?</span><span class="help-t">Click a district on the map to print its name and figure, and click again to take them away. Drag a label to move it.</span><input type="checkbox" id="chk-pick-click" checked></div>
+<label class="two"><input type="checkbox" id="chk-pick-only" aria-label="Label only the states I choose"><span>Every <span class="aw">state</span></span><span>Only the ones I choose</span></label>
+<div class="fld"><label for="chk-pick-click">Click a <span class="aw">state</span> to label it</label><span class="help-q" tabindex="0" role="button" aria-label="Show help">?</span><span class="help-t">Click a <span class="aw">state</span> on the map to print its name and figure, and click again to take them away. Drag a label to move it. A double-click opens a closer map, where there is one.</span><input type="checkbox" id="chk-pick-click" checked></div>
 <div class="fld" id="pick-ends"><label for="inp-pick-hi" id="pick-ends-label">Highest and lowest</label><span class="many"><label>Highest <input type="number" id="inp-pick-hi" min="0" max="30" step="1" value="0"></label><label>Lowest <input type="number" id="inp-pick-lo" min="0" max="30" step="1" value="0"></label></span></div>
 <button class="btn btn-sm btn-secondary" id="btn-pick-clear">Clear chosen labels</button><details class="more"><summary><span>More options</span><span>Fewer options</span></summary>
 <div class="fld"><label for="sel-pick-style">Chosen labels go</label><select id="sel-pick-style"><option value="auto">Where they fit best</option><option value="external">Always in a callout</option><option value="inline">Always inside</option></select></div>
@@ -771,7 +772,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
   <div id="app-signature" style="text-align:center;padding:5px 10px 6px;font-size:11px;color:#949bbf;background:#0f0f1e;border-top:1px solid #2a2a4a">
     Developed by <strong style="color:#8aabff">Anil Kumar Goyal</strong> &middot;
     <a href="https://www.linkedin.com/in/anil-kumar-goyal/" target="_blank" rel="noopener" style="color:#8aabff;text-decoration:none">LinkedIn</a>
-    <div style="margin-top:2px">Version 3.2 &middot; 17 December 2026 &middot;
+    <div style="margin-top:2px">Version 3.3 &middot; 21 December 2026 &middot;
       <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback" style="color:#8aabff;text-decoration:none">Send feedback</a></div>
   </div>
 </div>
@@ -1740,7 +1741,7 @@ function switchLevel(level, st, edId) {
   const travel = source ? keyedRows(source) : null;   // read while the old map still explains the names
   // Adding or removing a state keeps the districts already chosen. Where their
   // labels were dragged to belongs to the old outline, so that is left behind.
-  const picks = region && region.by === 'district' && LEVEL === 'region' && byDistrict() &&
+  const picks = region && LEVEL === 'region' && region.by === REGION.by &&
     !LEVEL_STASH[regionKey(region)] ? Object.assign(pickCopy(), { at: {}, auto: {} }) : null;
   if (level !== 'state') RETURN_REGION = null;
   else if (LEVEL !== 'state') RETURN_REGION = LEVEL === 'region' ? REGION : null;
@@ -4390,7 +4391,7 @@ function drawLeader(g,cx,cy,name,val,off,W,H,fillCol,placer,leaderKey) {
       .on('end', function(){
         d3.select(this).style('cursor','grab');
         // A press that never moved is a click on the label's own district.
-        if (byDistrict() && Math.hypot(pos.x-adjustedBx, pos.y-adjustedTopY) < 4) { clickLabel(leaderKey); return; }
+        if (Math.hypot(pos.x-adjustedBx, pos.y-adjustedTopY) < 4) { clickLabel(leaderKey); return; }
         const newLx = mid ? pos.x+boxW/2 : anc==='end' ? pos.x+boxW-pad : pos.x+pad;
         const newLy = pos.y + boxH/2;
         if (mid) PICK.at[leaderKey] = off;
@@ -4407,7 +4408,7 @@ function drawLeader(g,cx,cy,name,val,off,W,H,fillCol,placer,leaderKey) {
 
 // ── LABELS FOR CHOSEN DISTRICTS ────────────────────────────────────────────
 let DRAW_PICKS = null;
-function picksOnly() { return byDistrict() && PICK.only; }
+function picksOnly() { return !!PICK.only; }
 function hasFigure(f) {
   const v = lookupVal(f);
   if (VIZ_MODE === 'categorical') return v !== null && v !== '';
@@ -4427,20 +4428,21 @@ function pickEnds() {
 }
 // "Lowest 3" has to stop somewhere, so say when the next one is just as low.
 function pickTies() {
-  if (!byDistrict() || VIZ_MODE === 'annotations' || VIZ_MODE === 'categorical' || !(PICK.hi || PICK.lo)) return '';
+  if (VIZ_MODE === 'annotations' || VIZ_MODE === 'categorical' || !(PICK.hi || PICK.lo)) return '';
   const v = geoData.features.map(lookupVal).filter(x => x !== null && !isNaN(x)).map(Number).sort((a, b) => b - a);
   if (PICK.hi + PICK.lo >= v.length) return '';
   const left = v.slice(PICK.hi, v.length - PICK.lo), out = [];
   const tell = function (n, edge, word) {
     const same = n ? left.filter(x => x === edge).length : 0;
-    if (same) out.push(same + ' more ' + (same === 1 ? 'district has' : 'districts have') + ' the same figure as the last of the ' + word + ' ' + n);
+    const w = byDistrict() ? 'district' : 'state';
+    if (same) out.push(same + ' more ' + (same === 1 ? w + ' has' : w + 's have') + ' the same figure as the last of the ' + word + ' ' + n);
   };
   tell(PICK.hi, v[PICK.hi - 1], 'highest'); tell(PICK.lo, v[v.length - PICK.lo], 'lowest');
   return out.length ? '. ' + out.join(', and ') : '';
 }
 function readPicks() {
   PICKED = new Set();
-  if (!byDistrict() || VIZ_MODE === 'annotations') return;
+  if (VIZ_MODE === 'annotations') return;
   const here = new Set(geoData.features.map(f => canon(geoName(f))));
   pickEnds().filter(k => !PICK.off[k]).concat(Object.keys(PICK.on).sort((a, b) => PICK.on[a] - PICK.on[b]))
     .forEach(k => { if (here.has(k) && MODE_OVERRIDE[k] !== 'hidden') PICKED.add(k); });
@@ -4472,11 +4474,25 @@ function clickLabel(k) {
   if (VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked) togglePick(k);
   LABEL_CLICKED_AT = Date.now();   // the click event that follows is this same press
 }
+// What a double-click opens on this map, in words, or '' where it opens nothing.
+function openWhat() {
+  if (LEVEL === 'state') return '';
+  return byDistrict() ? 'its state on its own' : 'its district map';
+}
+// The state a double-click on this area opens, or null.
+function openTarget(d) {
+  if (LEVEL === 'state' || !d) return null;
+  if (!byDistrict()) return { st: geoName(d) };
+  const s = d.properties.ST_NM;
+  const st = INDIA_EDITION === 'jk_ladakh' && s === 'Ladakh' ? 'Jammu and Kashmir' : s;
+  return { st: st, ed: REGION && REGION.eds ? REGION.eds[st] : undefined };
+}
 function syncPick() {
   const box = document.getElementById('pick-box');
   if (!box) return;
-  const on = byDistrict(), bi = VIZ_MODE === 'bivariate';
-  box.style.display = on ? '' : 'none';
+  const bi = VIZ_MODE === 'bivariate', word = byDistrict() ? 'district' : 'state';
+  box.style.display = '';
+  document.getElementById('chk-pick-only').setAttribute('aria-label', 'Label only the ' + word + 's I choose');
   document.getElementById('pick-ends').style.display = VIZ_MODE === 'categorical' ? 'none' : '';
   document.getElementById('pick-ends-label').textContent = 'Label the top and bottom few' + (bi ? ', by the first figure' : '');
   syncPickSwitch();
@@ -4484,9 +4500,11 @@ function syncPick() {
   document.getElementById('inp-pick-lo').value = PICK.lo || 0;
   const hint = document.getElementById('map-hint'), touch = matchMedia('(hover: none)').matches;
   const click = VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked;
-  hint.style.display = on ? '' : 'none';
-  hint.textContent = (touch ? 'Tap' : 'Hover over') + ' a district for its details.' +
-    (click ? (touch ? ' Tap it again' : ' Click it') + ' to add or remove its label.' : '');
+  const opens = openWhat();
+  hint.style.display = '';
+  hint.textContent = (touch ? 'Tap' : 'Hover over') + ' a ' + word + ' for its details.' +
+    (click ? (touch ? ' Tap it again' : ' Click it') + ' to add or remove its label.' : '') +
+    (opens ? ' ' + (touch ? 'Double-tap' : 'Double-click') + ' it to open ' + opens + '.' : '');
 }
 // The switch says what the map shows. With names and figures both off, only
 // chosen districts are labelled, whatever PICK.only says.
@@ -4526,7 +4544,11 @@ function wirePick() {
     if (this.value === 'inline') PICK.at = {};
     liveRender();
   });
-  $('btn-pick-clear').addEventListener('click', function () { pickLoad(null); leaderLoadState(); liveRender(); });
+  $('btn-pick-clear').addEventListener('click', function () {
+    pickLoad(null);
+    Object.keys(MODE_OVERRIDE).forEach(k => { if (MODE_OVERRIDE[k] === 'hidden') delete MODE_OVERRIDE[k]; });
+    leaderLoadState(); liveRender();
+  });
   document.addEventListener('pointerdown', function (e) {
     if (!e.target.closest || !e.target.closest('.sp')) $('tt').style.display = 'none';
   });
@@ -5699,7 +5721,7 @@ function importProject(data) {
 
   Object.keys(MODE_OVERRIDE).forEach(k=>delete MODE_OVERRIDE[k]);
   Object.assign(MODE_OVERRIDE, data.modeOverride||{});
-  pickLoad(byDistrict() ? data.picks : null);
+  pickLoad(data.picks);
 
   Object.assign(CUSTOM_GRAD, data.customGrad||{});
   Object.assign(CUSTOM_DIV, data.customDiv||{});
@@ -6829,7 +6851,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>By state there is no limit. By district a region can have up to 10 states, as more would be too small to read.</p>
     <p>You can paste a file for the whole country. Rows for other states are left out, and the message says how many. The file needs a column with the state for this.</p></div></details>
   <details id="q-state"><summary>Map one state by district</summary><div>
-    <p>Press <b>One state</b> and choose it, or click a state on the map of India. Then enter data as usual, one row for each district. The Back button takes you back, and the data on each map is kept.</p></div></details>
+    <p>Press <b>One state</b> and choose it, or double-click a state on the map of India. On a region map, double-click a state, or one of its districts, to open that state on its own. Then enter data as usual, one row for each district. The Back button takes you back, and the data on each map is kept.</p></div></details>
   <details id="q-same"><summary>Handle districts with the same name</summary><div>
     <p>Aurangabad, Balrampur, Bijapur, Bilaspur, Hamirpur and Pratapgarh are each in two states. If your region has both, add a column with the state to your data, or write <code>Hamirpur (UP)</code>. DeshDash never guesses, it tells you which name is unclear.</p></div></details>
   <details id="q-edition"><summary>Pick the right edition, such as Rajasthan with 41 or 50 districts</summary><div>
@@ -6840,12 +6862,13 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Choose the one your data was made for. If your rows fit the other edition better, the message at the bottom says so. The edition is written in the Note on the map, until you write a note of your own.</p></div></details>
 
   <h3>Make it easy to read</h3>
-  <details id="q-few"><summary>Label only a few districts</summary><div>
-    <p>On any district map, open the Labels tab and choose <b>Only the ones I choose</b>. Then click the districts you want. Click one again to take its label away.</p>
+  <details id="q-few"><summary>Label only a few states or districts</summary><div>
+    <p>On any map, open the Labels tab and choose <b>Only the ones I choose</b>. Then click the states or districts you want. Click one again to take its label away. A click on the map always labels. A double-click opens the map below it.</p>
+    <p>The India map starts with every state labelled. There a click hides that one label, and the next click brings it back. <b>Clear chosen labels</b> undoes all your clicks at once.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
-    <p>If a district is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the district. On a phone, the first tap shows the details and the second adds the label.</p></div></details>
+    <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
   <details id="q-move"><summary>Move or hide a label</summary><div>
-    <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. On a district map you can also just click the label.</p></div></details>
+    <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
   <details id="q-colour"><summary>Choose colours that suit the figures</summary><div>
     <ul><li><b>More of something</b>, such as people or rupees: use <b>Low to high</b>.</li>
       <li><b>Above and below a middle</b>, such as growth around zero or a target: use <b>A middle to two sides</b>.</li>
@@ -6958,10 +6981,10 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Areas without data*, borders*, background*</td><td>The outer edge of the map is drawn thicker than the borders inside. On a region map by district, so are the borders of states.</td></tr></table></div></details>
 
   <details id="s-labels"><summary>Labels</summary><div><table class="set">
-    <tr><td>Every district, Only the ones I choose</td><td>On district maps.</td></tr>
-    <tr><td>Click a district to label it</td><td>Switch it off if you click labels by mistake.</td></tr>
+    <tr><td>Every state or district, Only the ones I choose</td><td>On every map.</td></tr>
+    <tr><td>Click a state or district to label it</td><td>Switch it off if you click labels by mistake. A double-click still opens a state.</td></tr>
     <tr><td>Label the top and bottom few</td><td>How many of the highest and lowest, up to 30 of each. If the next one has the same figure, the message says so.</td></tr>
-    <tr><td>Chosen labels go*</td><td>Inside the district, in a callout, or where they fit best.</td></tr>
+    <tr><td>Chosen labels go*</td><td>Inside the area, in a callout, or where they fit best.</td></tr>
     <tr><td>State names when districts are not labelled*</td><td>On region maps by district.</td></tr>
     <tr><td>What a label says</td><td>Name, figure, short names. For two figures, the figures are off at first, as two lines in every state are hard to read.</td></tr>
     <tr><td>How labels look*</td><td>Sizes and colours of text inside the areas, and of callouts with their lines and boxes. "Choose the text colour for me" writes light on dark and dark on light.</td></tr>
@@ -6998,7 +7021,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.2, 17 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.3, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
@@ -7096,11 +7119,21 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   if (svg) svg.addEventListener('mousedown', function (e) {
     downAt = [e.clientX, e.clientY];
   });
-  let touched = false, lastTap = null;
+  // One rule on every map. A click labels, a double-click opens. A click waits
+  // DOUBLE_MS before it labels, so that the second click of a double-click can
+  // cancel it. With a finger there is no hovering, so the first tap only shows
+  // the details, a second tap labels and a quick double tap opens.
+  const DOUBLE_MS = 320;
+  let touched = false, lastTap = null, lastAt = 0, waiting = null;
+  const labelNow = function () {
+    if (!waiting) return;
+    clearTimeout(waiting.timer);
+    const k = waiting.key; waiting = null;
+    togglePick(k);
+  };
   if (svg) svg.addEventListener('pointerdown', function (e) { touched = e.pointerType === 'touch'; }, true);
   if (svg) svg.addEventListener('click', function (e) {
     if (Date.now() - LABEL_CLICKED_AT < 120) return;
-    if (byDistrict() && (VIZ_MODE === 'annotations' || !document.getElementById('chk-pick-click').checked)) return;
     if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
     let t = e.target;
     if (!t || !t.classList || !t.classList.contains('sp')) {
@@ -7114,12 +7147,22 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     if (!t) return;
     const d = d3.select(t).datum();
     if (!d) return;
-    if (!byDistrict()) { enterState(geoName(d)); return; }
-    // With a finger there is no hovering, so the first tap only shows the
-    // details and a second tap on the same district labels it.
-    const key = canon(geoName(d)), again = lastTap === key;
-    lastTap = key;
-    if (!touched || again) togglePick(key);
+    const key = canon(geoName(d)), now = Date.now();
+    const again = lastTap === key, quick = again && now - lastAt < DOUBLE_MS;
+    lastTap = key; lastAt = now;
+    if (quick) {
+      // The second click of a double-click. The first one never labelled.
+      if (waiting && waiting.key === key) { clearTimeout(waiting.timer); waiting = null; }
+      lastTap = null;
+      const to = openTarget(d);
+      if (to) enterState(to.st, to.ed);
+      return;
+    }
+    labelNow();   // a click on another area before the wait ran out
+    const canLabel = VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked;
+    if (!canLabel || (touched && !again)) return;
+    if (touched) { togglePick(key); return; }
+    waiting = { key: key, timer: setTimeout(labelNow, DOUBLE_MS) };
   });
 
   // addRow() writes values into the markup rather than dispatching input, so
