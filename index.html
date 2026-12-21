@@ -176,6 +176,13 @@ body[data-map="g"] #panel [data-for]:not([data-for*="g"]), body[data-map="n"] #p
 body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 /* ─── MAP ─── */
+#label-menu { position:fixed; z-index:1000; min-width:170px; background:#1a1a2e; color:#e8eaf6; border:1px solid #3a4a7a;
+  border-radius:8px; padding:5px; box-shadow:0 6px 18px rgba(0,0,0,.45); font-size:13px; }
+#label-menu .lm-title { font-weight:700; padding:5px 9px 6px; color:#90caf9; border-bottom:1px solid #2c3560; margin-bottom:3px; }
+#label-menu button { display:block; width:100%; text-align:left; background:none; border:0; color:inherit; font:inherit;
+  padding:6px 9px; border-radius:5px; cursor:pointer; }
+#label-menu button:hover, #label-menu button:focus { background:#2c3560; outline:none; }
+#label-menu button[aria-checked="true"]::after { content:"\2713"; float:right; color:#90caf9; }
 #map-svg { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 #map-area { flex: 1; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 12px; }
 #map-container { background: #fff; box-shadow: 0 4px 28px rgba(0,0,0,0.14); border-radius: 6px; display: inline-flex; flex-direction: column; align-items: center; padding: 14px 16px 10px; }
@@ -204,7 +211,7 @@ body:not(.district-mode) #panel [data-district] { display:none !important; }
   @page { size: A4 portrait; margin: 10mm; }
   /* The toggle is position:fixed, so hiding the panel left it behind as a
      small empty box floating over the map. */
-  #panel, #tt, #map-hint, #btn-panel-toggle { display: none !important; }
+  #panel, #tt, #map-hint, #label-menu, #btn-panel-toggle { display: none !important; }
   html, body {
     height: auto !important;
     overflow: visible !important;
@@ -255,7 +262,7 @@ body:not(.district-mode) #panel [data-district] { display:none !important; }
 
 <div id="panel">
   <div id="panel-header" style="position:relative">
-    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.3</span><span id="level-badge">District mode</span></h1>
+    <h1>DeshDash <span style="font-size:11px;font-weight:700;color:#8aabff;background:#1a1a3a;border:1px solid #3a4a7a;border-radius:10px;padding:2px 8px;vertical-align:middle;letter-spacing:0.3px">v3.4</span><span id="level-badge">District mode</span></h1>
     <p>Maps of India by state, region or district</p>
     <a id="btn-help" href="help/index.html" target="_blank" rel="noopener" style="position:absolute;top:14px;right:16px;font-size:11px;font-weight:700;color:#8aabff;text-decoration:none;border:1px solid #3a4a7a;border-radius:12px;padding:4px 11px;background:#1a1a3a">&#10067; Help</a>
   </div>
@@ -589,7 +596,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
 <label class="two"><input type="checkbox" id="chk-pick-only" aria-label="Label only the states I choose"><span>Every <span class="aw">state</span></span><span>Only the ones I choose</span></label>
 <div class="fld"><label for="chk-pick-click">Click a <span class="aw">state</span> to label it</label><span class="help-q" tabindex="0" role="button" aria-label="Show help">?</span><span class="help-t">Click a <span class="aw">state</span> on the map to print its name and figure, and click again to take them away. Drag a label to move it. A double-click opens a closer map, where there is one.</span><input type="checkbox" id="chk-pick-click" checked></div>
 <div class="fld" id="pick-ends"><label for="inp-pick-hi" id="pick-ends-label">Highest and lowest</label><span class="many"><label>Highest <input type="number" id="inp-pick-hi" min="0" max="30" step="1" value="0"></label><label>Lowest <input type="number" id="inp-pick-lo" min="0" max="30" step="1" value="0"></label></span></div>
-<button class="btn btn-sm btn-secondary" id="btn-pick-clear">Clear chosen labels</button><details class="more"><summary><span>More options</span><span>Fewer options</span></summary>
+<div class="btn-group"><button class="btn btn-sm btn-secondary" id="btn-pick-undo" disabled title="Ctrl+Z">Undo label</button><button class="btn btn-sm btn-secondary" id="btn-pick-clear">Clear chosen labels</button></div><details class="more"><summary><span>More options</span><span>Fewer options</span></summary>
 <div class="fld"><label for="sel-pick-style">Chosen labels go</label><select id="sel-pick-style"><option value="auto">Where they fit best</option><option value="external">Always in a callout</option><option value="inline">Always inside</option></select></div>
 <div id="rg-names-row" style="display:none">
 <div class="fld"><label for="chk-rg-names">State names when districts are not labelled</label><input type="checkbox" id="chk-rg-names" checked></div>
@@ -772,7 +779,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
   <div id="app-signature" style="text-align:center;padding:5px 10px 6px;font-size:11px;color:#949bbf;background:#0f0f1e;border-top:1px solid #2a2a4a">
     Developed by <strong style="color:#8aabff">Anil Kumar Goyal</strong> &middot;
     <a href="https://www.linkedin.com/in/anil-kumar-goyal/" target="_blank" rel="noopener" style="color:#8aabff;text-decoration:none">LinkedIn</a>
-    <div style="margin-top:2px">Version 3.3 &middot; 21 December 2026 &middot;
+    <div style="margin-top:2px">Version 3.4 &middot; 21 December 2026 &middot;
       <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback" style="color:#8aabff;text-decoration:none">Send feedback</a></div>
   </div>
 </div>
@@ -795,6 +802,7 @@ body.district-mode #level-badge { display:inline-block; font-size:8.5px; font-we
     <div id="map-render" style="display:none;width:100%">
       <svg id="map-svg" style="display:block"></svg>
       <div id="legend-area"></div>
+      <div id="label-menu" role="menu" aria-label="Label style" style="display:none"></div>
       <div id="map-hint" style="display:none;font-size:11.5px;color:#5a6078;text-align:center;padding:6px 0 2px"></div>
     </div>
   </div>
@@ -1721,6 +1729,7 @@ function syncEditionUI() {
 function switchLevel(level, st, edId) {
   pickerMode = null;
   undoSnapshot = null;
+  labelHistoryClear();
   const ub = document.getElementById('btn-undo');
   if (ub) ub.disabled = true;
   const region = level === 'region' ? st : null;
@@ -4110,7 +4119,9 @@ function drawMap() {
     if (note) svg.append('text').attr('x',W-PAD_X).attr('y',fy).attr('text-anchor','end').attr('font-size',8.5).attr('font-family',"'Segoe UI',sans-serif").attr('fill','#888').text('Note: '+note);
   }
 
+  closeLabelMenu();
   DRAW_PICKS = () => drawPicks(svg, path, W, TOP+3, H-BOT-3);
+  LAST_PATH = path;
   renderLegend(svg, W, H, BOT, LEGEND_H);
 
   // Map takeaway box — one map-wide callout, independent of per-state labels.
@@ -4280,15 +4291,16 @@ function drawLabels(svg,proj,path,W,H,scale) {
     const useExternal = VIZ_MODE==='bivariate'
       ? C.showLeaders
       : C.showLeaders && (mode==='external' || (mode!=='inline' && !!existingKey));
+    const lg = g.append('g').attr('class', 'area-label').attr('data-key', cn);
     if (useExternal) {
       // 'external' can be forced on a state with no curated LEADERS entry
       // (e.g. a large state that no longer fits inline after a resize) —
       // lazily create one, keyed consistently by the canonical name, so its
       // dx/dy become editable in "Adjust Label Position" like any other.
-      const key = existingKey || (LEADERS[cn]={dx:0,dy:0}, cn);
-      drawLeader(g,cx,cy,dn,dv,LEADERS[key],W,H,fillHex,placer,key);
+      const key = existingKey || (LEADERS[cn] = mode === 'external' ? outwardOffset(feat) : {dx:0,dy:0}, cn);
+      drawLeader(lg,cx,cy,dn,dv,LEADERS[key],W,H,fillHex,placer,key);
     } else {
-      drawInline(g,cx,cy,dn,dv,fillHex);
+      drawInline(lg,cx,cy,dn,dv,fillHex);
     }
   });
 }
@@ -4392,6 +4404,7 @@ function drawLeader(g,cx,cy,name,val,off,W,H,fillCol,placer,leaderKey) {
         d3.select(this).style('cursor','grab');
         // A press that never moved is a click on the label's own district.
         if (Math.hypot(pos.x-adjustedBx, pos.y-adjustedTopY) < 4) { clickLabel(leaderKey); return; }
+        labelHistoryPush();
         const newLx = mid ? pos.x+boxW/2 : anc==='end' ? pos.x+boxW-pad : pos.x+pad;
         const newLy = pos.y + boxH/2;
         if (mid) PICK.at[leaderKey] = off;
@@ -4408,6 +4421,37 @@ function drawLeader(g,cx,cy,name,val,off,W,H,fillCol,placer,leaderKey) {
 
 // ── LABELS FOR CHOSEN DISTRICTS ────────────────────────────────────────────
 let DRAW_PICKS = null;
+let LAST_PATH = null;     // the projection path of the last draw, for the export
+// ── UNDO FOR LABELS, see build/patches/patch38_undo_export.py ───────────────
+const LABEL_UNDO = [], LABEL_UNDO_MAX = 50;
+function labelSnap() {
+  return { lvl: levelKey(), pick: pickCopy(), mo: JSON.parse(JSON.stringify(MODE_OVERRIDE)),
+           leaders: JSON.parse(JSON.stringify(LEADERS)) };
+}
+function syncLabelUndo() {
+  const b = document.getElementById('btn-pick-undo');
+  if (b) b.disabled = !LABEL_UNDO.length;
+}
+function labelHistoryPush() {
+  LABEL_UNDO.push(labelSnap());
+  if (LABEL_UNDO.length > LABEL_UNDO_MAX) LABEL_UNDO.shift();
+  syncLabelUndo();
+}
+function labelHistoryClear() { LABEL_UNDO.length = 0; syncLabelUndo(); }
+// Returns false when there was nothing to undo.
+function undoLabel() {
+  const s = LABEL_UNDO.pop();
+  if (!s) return false;
+  if (s.lvl !== levelKey()) { labelHistoryClear(); setStatus('Nothing to undo on this map', 'warn'); return true; }
+  Object.keys(MODE_OVERRIDE).forEach(k => delete MODE_OVERRIDE[k]); Object.assign(MODE_OVERRIDE, s.mo);
+  Object.keys(LEADERS).forEach(k => delete LEADERS[k]); Object.assign(LEADERS, s.leaders);
+  pickLoad(s.pick);
+  syncLabelUndo();
+  doGenerate();
+  leaderLoadState();
+  setStatus('Label change undone' + (LABEL_UNDO.length ? '. Undo again to go back further' : ''), 'ok');
+  return true;
+}
 function picksOnly() { return !!PICK.only; }
 function hasFigure(f) {
   const v = lookupVal(f);
@@ -4451,6 +4495,7 @@ function readPicks() {
 function togglePick(k) {
   const f = geoData.features.find(x => canon(geoName(x)) === k);
   if (!f) return;
+  labelHistoryPush();
   const all = everythingLabelled();
   const shown = PICKED.has(k) || (all && MODE_OVERRIDE[k] !== 'hidden' && hasFigure(f));
   if (shown) {
@@ -4487,6 +4532,117 @@ function openTarget(d) {
   const st = INDIA_EDITION === 'jk_ladakh' && s === 'Ladakh' ? 'Jammu and Kashmir' : s;
   return { st: st, ed: REGION && REGION.eds ? REGION.eds[st] : undefined };
 }
+// ── LABEL STYLE MENU, see build/patches/patch39_label_menu.py ───────────────
+const LABEL_MENU_ITEMS = [['inline', 'Inside'], ['external', 'In a callout'], ['hidden', 'Hide'], ['auto', 'As the app decides']];
+function closeLabelMenu() {
+  const m = document.getElementById('label-menu');
+  if (m && m.style.display !== 'none') { m.style.display = 'none'; m.innerHTML = ''; }
+}
+function openLabelMenu(k, x, y) {
+  if (VIZ_MODE === 'annotations') return;
+  const f = geoData.features.find(o => canon(geoName(o)) === k);
+  const m = document.getElementById('label-menu');
+  if (!f || !m) return;
+  const now = MODE_OVERRIDE[k] || 'auto';
+  m.innerHTML = '';
+  const title = document.createElement('div');
+  title.className = 'lm-title'; title.textContent = tooltipName(f);
+  m.appendChild(title);
+  LABEL_MENU_ITEMS.forEach(function (it) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.mode = it[0];
+    b.setAttribute('aria-checked', String(now === it[0] && (it[0] !== 'auto' || labelShown(k, f))));
+    b.textContent = it[1];
+    b.addEventListener('click', function (e) { e.stopPropagation(); closeLabelMenu(); setLabelMode(k, it[0]); });
+    m.appendChild(b);
+  });
+  m.style.display = 'block';
+  m.style.left = Math.max(4, Math.min(x + 2, innerWidth - m.offsetWidth - 6)) + 'px';
+  m.style.top = Math.max(4, Math.min(y + 2, innerHeight - m.offsetHeight - 6)) + 'px';
+  document.getElementById('tt').style.display = 'none';
+  const first = m.querySelector('button'); if (first) first.focus();
+}
+// Is this area labelled on the map right now?
+function labelShown(k, f) {
+  return PICKED.has(k) || (everythingLabelled() && MODE_OVERRIDE[k] !== 'hidden' && hasFigure(f));
+}
+function setLabelMode(k, mode) {
+  const f = geoData.features.find(o => canon(geoName(o)) === k);
+  if (!f) return;
+  labelHistoryPush();
+  if (mode === 'hidden') {
+    MODE_OVERRIDE[k] = 'hidden';
+    delete PICK.on[k]; delete PICK.at[k];
+  } else {
+    if (mode === 'auto') delete MODE_OVERRIDE[k]; else MODE_OVERRIDE[k] = mode;
+    if (mode === 'inline') delete PICK.at[k];   // a dragged spot belongs to a callout
+    delete PICK.off[k];
+    // A style for an area with no label labels it too.
+    if (!(everythingLabelled() && hasFigure(f)) && !PICK.on[k] && !pickEnds().includes(k))
+      PICK.on[k] = 1 + Math.max(0, ...Object.values(PICK.on));
+  }
+  const sel = document.getElementById('sel-leader-state');
+  if (sel) sel.value = k;
+  doGenerate();
+  leaderLoadState();
+  const said = { inline: 'label inside', external: 'label in a callout', hidden: 'label hidden', auto: 'label placed by the app' }[mode];
+  if (mapGenerated) setStatus(tooltipName(f) + ', ' + said + '. Ctrl+Z undoes it', 'ok');
+}
+function wireLabelMenu(svg) {
+  const m = document.getElementById('label-menu');
+  if (!svg || !m) return;
+  // The area under a point, whether the press landed on it or on a label above it.
+  const keyAt = function (e) {
+    const lab = e.target && e.target.closest ? e.target.closest('g[data-key]') : null;
+    if (lab) return lab.getAttribute('data-key');
+    const hit = e.target && e.target.classList && e.target.classList.contains('sp') ? [e.target] : [];
+    const stack = hit.length ? hit : document.elementsFromPoint(e.clientX, e.clientY) || [];
+    const t = Array.prototype.find.call(stack, el => el.classList && el.classList.contains('sp'));
+    const d = t ? d3.select(t).datum() : null;
+    return d && d.properties ? canon(geoName(d)) : null;
+  };
+  svg.addEventListener('contextmenu', function (e) {
+    if (VIZ_MODE === 'annotations') return;
+    const k = keyAt(e);
+    if (!k) return;
+    e.preventDefault();
+    openLabelMenu(k, e.clientX, e.clientY);
+  });
+  // Press and hold, for phones that send no contextmenu.
+  let hold = null;
+  svg.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch' || VIZ_MODE === 'annotations') return;
+    const at = [e.clientX, e.clientY], k = keyAt(e);
+    if (!k) return;
+    hold = { at: at, timer: setTimeout(function () {
+      hold.fired = true;
+      if (m.style.display === 'none') openLabelMenu(k, at[0], at[1]);
+    }, 550) };
+  });
+  svg.addEventListener('pointermove', function (e) {
+    if (hold && !hold.fired && Math.hypot(e.clientX - hold.at[0], e.clientY - hold.at[1]) > 8) { clearTimeout(hold.timer); hold = null; }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    svg.addEventListener(t, function () {
+      if (!hold) return;
+      clearTimeout(hold.timer);
+      if (hold.fired) LABEL_CLICKED_AT = Date.now();   // the tap that ends the hold is not a click
+      hold = null;
+    });
+  });
+  document.addEventListener('pointerdown', function (e) { if (!m.contains(e.target)) closeLabelMenu(); }, true);
+  document.addEventListener('keydown', function (e) {
+    if (m.style.display === 'none') return;
+    if (e.key === 'Escape') { closeLabelMenu(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const bs = Array.from(m.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+      bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
+      e.preventDefault();
+    }
+  });
+  addEventListener('scroll', closeLabelMenu, true);
+  addEventListener('resize', closeLabelMenu);
+}
 function syncPick() {
   const box = document.getElementById('pick-box');
   if (!box) return;
@@ -4504,7 +4660,8 @@ function syncPick() {
   hint.style.display = '';
   hint.textContent = (touch ? 'Tap' : 'Hover over') + ' a ' + word + ' for its details.' +
     (click ? (touch ? ' Tap it again' : ' Click it') + ' to add or remove its label.' : '') +
-    (opens ? ' ' + (touch ? 'Double-tap' : 'Double-click') + ' it to open ' + opens + '.' : '');
+    (opens ? ' ' + (touch ? 'Double-tap' : 'Double-click') + ' it to open ' + opens + '.' : '') +
+    (VIZ_MODE !== 'annotations' ? (touch ? ' Press and hold' : ' Right-click') + ' it to choose how its label looks.' : '');
 }
 // The switch says what the map shows. With names and figures both off, only
 // chosen districts are labelled, whatever PICK.only says.
@@ -4544,7 +4701,16 @@ function wirePick() {
     if (this.value === 'inline') PICK.at = {};
     liveRender();
   });
+  $('btn-pick-undo').addEventListener('click', undoLabel);
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key || '').toLowerCase() !== 'z') return;
+    const t = e.target;
+    // Typing keeps the browser's own undo.
+    if (t && t.matches && t.matches('textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=color]):not([type=range])')) return;
+    if (undoLabel()) e.preventDefault();
+  });
   $('btn-pick-clear').addEventListener('click', function () {
+    labelHistoryPush();
     pickLoad(null);
     Object.keys(MODE_OVERRIDE).forEach(k => { if (MODE_OVERRIDE[k] === 'hidden') delete MODE_OVERRIDE[k]; });
     leaderLoadState(); liveRender();
@@ -4672,6 +4838,7 @@ function drawPicks(svg, path, W, top, bottom) {
         .on('end', function () {
           if (Math.hypot(pos.x, pos.y) < 4) { clickLabel(it.key); return; }
           // Moved off its district, so it needs a line back to it.
+          labelHistoryPush();
           PICK.at[it.key] = { mid: true, dx: Math.round(it.x + pos.x - it.cx), dy: Math.round(it.y + pos.y - it.cy) };
           doGenerate(); leaderLoadState();
           setStatus('Moved ' + it.name, 'ok');
@@ -4723,6 +4890,11 @@ function wrapName(name, maxChars=13) {
 // val may be a plain string or an array of lines (bivariate mode, "new line"
 // separator) — either way every value line stacks under the name lines,
 // centered as one block, instead of a fixed single line.
+function outwardOffset(f) {
+  const c = d3.geoCentroid(f), cen = d3.geoCentroid({ type: 'FeatureCollection', features: geoData.features });
+  const vx = c[0] - cen[0], vy = cen[1] - c[1], m = Math.hypot(vx, vy), R = 78;   // SVG y grows downward
+  return m < 1e-6 ? { dx: R, dy: 0 } : { dx: Math.round(vx / m * R), dy: Math.round(vy / m * R) };
+}
 function drawInline(g,cx,cy,name,val,fillHex,chars) {
   const nc = C.autoInColor ? autoTextColor(fillHex) : C.inColor;
   const vc = C.autoInColor ? autoTextColor(fillHex) : C.inValColor;
@@ -5308,9 +5480,42 @@ function escapeHTML(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// Every area without a label gets one, hidden and inside the area, so that a
+// click in the downloaded page can show it. Removed again once serialised.
+function spareLabels(node) {
+  const path = LAST_PATH;
+  if (!path || !geoData) return null;
+  node.querySelectorAll('path.sp').forEach(function (p) {
+    const d = d3.select(p).datum();
+    if (d && d.properties) p.setAttribute('data-area', canon(geoName(d)));
+  });
+  const shown = new Set(Array.from(node.querySelectorAll('g[data-key]')).map(e => e.getAttribute('data-key')));
+  const g = d3.select(node).append('g').attr('class', 'spare-labels');
+  const ctx = document.createElement('canvas').getContext('2d');
+  const keep = [C.showName, C.showVal];
+  C.showName = C.showVal = true;   // a label added by a click has both, as in the app
+  try {
+    geoData.features.forEach(function (f) {
+      const key = canon(geoName(f));
+      if (shown.has(key)) return;
+      const raw = geoName(f), full = displayName(key, raw);
+      const name = C.useAbbr ? (ABBR[key] || ABBR[raw] || raw.replace(/ \(.+\)$/, '').split(' ').map(w => w[0]).join('')) : full;
+      const val = hasFigure(f) ? dispVal(f, { ignoreToggles: true }) : ['No data'];
+      const shape = new Path2D(path(f));
+      const at = pointInside(f, path, (x, y) => ctx.isPointInPath(shape, x, y));
+      if (!at || isNaN(at[0]) || isNaN(at[1])) return;
+      const lg = g.append('g').attr('class', 'area-label spare').attr('data-key', key).attr('display', 'none');
+      drawInline(lg, at[0], at[1], name, val, getColor(f));
+    });
+  } finally { C.showName = keep[0]; C.showVal = keep[1]; }
+  return g;
+}
 function exportHTML() {
   const s=document.getElementById('map-svg');
+  const clickable = VIZ_MODE !== 'annotations' && document.getElementById('chk-pick-click').checked;
+  const spare = clickable ? spareLabels(s) : null;
   const svgStr=new XMLSerializer().serializeToString(s);
+  if (spare) spare.remove();
   const title=escapeHTML(document.getElementById('inp-title').value||'India Map');
   const html=`<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>${title}</title>
@@ -5325,7 +5530,7 @@ svg path[data-name]:hover{opacity:0.82}
 #hint{text-align:center;font-size:13px;color:#555;margin:6px 0 0}
 @media print{#hint,#tt{display:none!important}}
 </style></head><body>
-<div id="wrap">${svgStr}<p id="hint">Hover over or tap a ${byDistrict() ? 'district' : 'state'} for its details</p></div>
+<div id="wrap">${svgStr}<p id="hint">Hover over or tap a ${byDistrict() ? 'district' : 'state'} for its details${clickable ? '. Click it, or tap it twice, to show or hide its label' : ''}</p></div>
 <div id="tt"><b id="ttn"></b><span id="ttv"></span></div>
 <script>
 const tt=document.getElementById('tt'),ttn=document.getElementById('ttn'),ttv=document.getElementById('ttv');
@@ -5342,6 +5547,28 @@ document.querySelectorAll('svg path[data-name]').forEach(p=>{
   p.addEventListener('mouseleave',()=>tt.style.display='none');
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('path[data-name]'))tt.style.display='none';});
+// A click shows or hides the label of that area, as in DeshDash. A double-click
+// does nothing here, there is no map below. With a finger the first tap shows
+// the details and the second shows or hides the label.
+if (${clickable}) (function(){
+  const svg=document.querySelector('#wrap svg'); if(!svg) return;
+  const labels=k=>Array.prototype.filter.call(svg.querySelectorAll('g[data-key]'),e=>e.getAttribute('data-key')===k);
+  const flip=k=>{const ls=labels(k); if(!ls.length) return; const on=ls.some(e=>e.getAttribute('display')!=='none');
+    ls.forEach(e=>{if(on) e.setAttribute('display','none'); else e.removeAttribute('display');});};
+  let wait=null,last=null,lastAt=0,touch=false;
+  svg.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';},true);
+  svg.addEventListener('click',e=>{
+    const t=e.target.closest('[data-area],g[data-key]'); if(!t) return;
+    const k=t.getAttribute('data-area')||t.getAttribute('data-key'), now=Date.now();
+    const again=last===k, quick=again&&now-lastAt<320;
+    last=k; lastAt=now;
+    if(wait){clearTimeout(wait.t); const w=wait; wait=null; if(!(quick&&w.k===k)) flip(w.k);}
+    if(quick){last=null; return;}
+    if(touch&&!again&&t.hasAttribute('data-area')) return;
+    if(touch){flip(k); return;}
+    wait={k:k,t:setTimeout(()=>{const w=wait; wait=null; if(w) flip(w.k);},320)};
+  });
+})();
 <\/script></body></html>`;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
@@ -5722,6 +5949,7 @@ function importProject(data) {
   Object.keys(MODE_OVERRIDE).forEach(k=>delete MODE_OVERRIDE[k]);
   Object.assign(MODE_OVERRIDE, data.modeOverride||{});
   pickLoad(data.picks);
+  labelHistoryClear();
 
   Object.assign(CUSTOM_GRAD, data.customGrad||{});
   Object.assign(CUSTOM_DIV, data.customDiv||{});
@@ -6865,9 +7093,11 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <details id="q-few"><summary>Label only a few states or districts</summary><div>
     <p>On any map, open the Labels tab and choose <b>Only the ones I choose</b>. Then click the states or districts you want. Click one again to take its label away. A click on the map always labels. A double-click opens the map below it.</p>
     <p>The India map starts with every state labelled. There a click hides that one label, and the next click brings it back. <b>Clear chosen labels</b> undoes all your clicks at once.</p>
+    <p>Clicked the wrong one? Press <b>Undo label</b> in the Labels tab, or Ctrl+Z. It goes back one step at a time, through clicks, drags and Clear chosen labels.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
     <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
-  <details id="q-move"><summary>Move or hide a label</summary><div>
+  <details id="q-move"><summary>Move, hide or restyle a label</summary><div>
+    <p>Right-click a state, a district or its label. On a phone, press and hold it. A small menu offers <b>Inside</b>, <b>In a callout</b>, <b>Hide</b> and <b>As the app decides</b>. Choosing a style for an area without a label also labels it.</p>
     <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
   <details id="q-colour"><summary>Choose colours that suit the figures</summary><div>
     <ul><li><b>More of something</b>, such as people or rupees: use <b>Low to high</b>.</li>
@@ -6883,7 +7113,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <details id="q-word"><summary>Put it in Word or PowerPoint</summary><div>
     <p>In the Download tab press <b>Copy the picture</b> and paste it into your document. Or press <b>Picture (PNG)</b> and insert the file.</p></div></details>
   <details id="q-web"><summary>Send a map people can point at for details</summary><div>
-    <p>Press <b>Web page</b> in the Download tab and send the file. It opens in any browser, without DeshDash, and shows the figures when someone points at an area.</p></div></details>
+    <p>Press <b>Web page</b> in the Download tab and send the file. It opens in any browser, without DeshDash, and shows the figures when someone points at an area. A click on an area shows or hides its label there too, so the reader can pick out the ones they need.</p></div></details>
   <details id="q-print"><summary>Print it</summary><div>
     <p>Press <b>Print or PDF</b>. If the date or file name appears at the edge of the page, your browser is adding it. Switch it off in the print window, under More settings, Headers and footers.</p></div></details>
   <details id="q-save"><summary>Save it and continue another day</summary><div>
@@ -6983,6 +7213,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <details id="s-labels"><summary>Labels</summary><div><table class="set">
     <tr><td>Every state or district, Only the ones I choose</td><td>On every map.</td></tr>
     <tr><td>Click a state or district to label it</td><td>Switch it off if you click labels by mistake. A double-click still opens a state.</td></tr>
+    <tr><td>Undo label</td><td>Steps back through label clicks, drags and Clear chosen labels on this map. Ctrl+Z does the same.</td></tr>
     <tr><td>Label the top and bottom few</td><td>How many of the highest and lowest, up to 30 of each. If the next one has the same figure, the message says so.</td></tr>
     <tr><td>Chosen labels go*</td><td>Inside the area, in a callout, or where they fit best.</td></tr>
     <tr><td>State names when districts are not labelled*</td><td>On region maps by district.</td></tr>
@@ -7001,7 +7232,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Picture (PNG)</td><td>Sharp enough for print. The usual choice for reports and slides.</td></tr>
     <tr><td>Copy the picture</td><td>The same picture, to paste.</td></tr>
     <tr><td>Print or PDF</td><td>Through the print window of your browser.</td></tr>
-    <tr><td>Web page</td><td>A map in one file that shows details when pointed at.</td></tr>
+    <tr><td>Web page</td><td>A map in one file that shows details when pointed at. A click shows or hides a label.</td></tr>
     <tr><td>Editable drawing (SVG)</td><td>For a designer. The file can be a few MB, as it has every border in full detail.</td></tr>
     <tr><td>Map width, Map height*</td><td>In pixels. Press Show map afterwards.</td></tr>
     <tr><td>Save project, Open a saved project</td><td>Everything in one file (.json), to continue later. Projects from earlier versions open too.</td></tr></table></div></details>
@@ -7021,7 +7252,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.3, 21 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.4, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
@@ -7132,6 +7363,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     togglePick(k);
   };
   if (svg) svg.addEventListener('pointerdown', function (e) { touched = e.pointerType === 'touch'; }, true);
+  wireLabelMenu(svg);
   if (svg) svg.addEventListener('click', function (e) {
     if (Date.now() - LABEL_CLICKED_AT < 120) return;
     if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;

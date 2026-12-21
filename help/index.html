@@ -144,9 +144,11 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <details id="q-few"><summary>Label only a few states or districts</summary><div>
     <p>On any map, open the Labels tab and choose <b>Only the ones I choose</b>. Then click the states or districts you want. Click one again to take its label away. A click on the map always labels. A double-click opens the map below it.</p>
     <p>The India map starts with every state labelled. There a click hides that one label, and the next click brings it back. <b>Clear chosen labels</b> undoes all your clicks at once.</p>
+    <p>Clicked the wrong one? Press <b>Undo label</b> in the Labels tab, or Ctrl+Z. It goes back one step at a time, through clicks, drags and Clear chosen labels.</p>
     <p>To label the highest and lowest, write how many of each, such as 5 and 5. They change by themselves when your figures change.</p>
     <p>If an area is too small for its label, the label goes in a <b>callout</b>, a box beside the map with a line to the area. On a phone, the first tap shows the details and the second adds the label. A quick double tap opens the map below.</p></div></details>
-  <details id="q-move"><summary>Move or hide a label</summary><div>
+  <details id="q-move"><summary>Move, hide or restyle a label</summary><div>
+    <p>Right-click a state, a district or its label. On a phone, press and hold it. A small menu offers <b>Inside</b>, <b>In a callout</b>, <b>Hide</b> and <b>As the app decides</b>. Choosing a style for an area without a label also labels it.</p>
     <p>Drag it on the map. To hide one label, open More options under <b>Change one label</b> in the Labels tab, choose the area, and set Show it to Not at all. You can also just click the label.</p></div></details>
   <details id="q-colour"><summary>Choose colours that suit the figures</summary><div>
     <ul><li><b>More of something</b>, such as people or rupees: use <b>Low to high</b>.</li>
@@ -162,7 +164,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <details id="q-word"><summary>Put it in Word or PowerPoint</summary><div>
     <p>In the Download tab press <b>Copy the picture</b> and paste it into your document. Or press <b>Picture (PNG)</b> and insert the file.</p></div></details>
   <details id="q-web"><summary>Send a map people can point at for details</summary><div>
-    <p>Press <b>Web page</b> in the Download tab and send the file. It opens in any browser, without DeshDash, and shows the figures when someone points at an area.</p></div></details>
+    <p>Press <b>Web page</b> in the Download tab and send the file. It opens in any browser, without DeshDash, and shows the figures when someone points at an area. A click on an area shows or hides its label there too, so the reader can pick out the ones they need.</p></div></details>
   <details id="q-print"><summary>Print it</summary><div>
     <p>Press <b>Print or PDF</b>. If the date or file name appears at the edge of the page, your browser is adding it. Switch it off in the print window, under More settings, Headers and footers.</p></div></details>
   <details id="q-save"><summary>Save it and continue another day</summary><div>
@@ -262,6 +264,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
   <details id="s-labels"><summary>Labels</summary><div><table class="set">
     <tr><td>Every state or district, Only the ones I choose</td><td>On every map.</td></tr>
     <tr><td>Click a state or district to label it</td><td>Switch it off if you click labels by mistake. A double-click still opens a state.</td></tr>
+    <tr><td>Undo label</td><td>Steps back through label clicks, drags and Clear chosen labels on this map. Ctrl+Z does the same.</td></tr>
     <tr><td>Label the top and bottom few</td><td>How many of the highest and lowest, up to 30 of each. If the next one has the same figure, the message says so.</td></tr>
     <tr><td>Chosen labels go*</td><td>Inside the area, in a callout, or where they fit best.</td></tr>
     <tr><td>State names when districts are not labelled*</td><td>On region maps by district.</td></tr>
@@ -280,7 +283,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <tr><td>Picture (PNG)</td><td>Sharp enough for print. The usual choice for reports and slides.</td></tr>
     <tr><td>Copy the picture</td><td>The same picture, to paste.</td></tr>
     <tr><td>Print or PDF</td><td>Through the print window of your browser.</td></tr>
-    <tr><td>Web page</td><td>A map in one file that shows details when pointed at.</td></tr>
+    <tr><td>Web page</td><td>A map in one file that shows details when pointed at. A click shows or hides a label.</td></tr>
     <tr><td>Editable drawing (SVG)</td><td>For a designer. The file can be a few MB, as it has every border in full detail.</td></tr>
     <tr><td>Map width, Map height*</td><td>In pixels. Press Show map afterwards.</td></tr>
     <tr><td>Save project, Open a saved project</td><td>Everything in one file (.json), to continue later. Projects from earlier versions open too.</td></tr></table></div></details>
@@ -300,7 +303,7 @@ footer { border-top:1px solid var(--line); padding:18px 24px 30px; color:var(--s
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 3.3, 21 December 2026</div></footer>
+<footer><div class="in">DeshDash version 3.4, 21 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
