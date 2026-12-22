@@ -110,8 +110,8 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
     <table><tr><th>Kind of map</th><th>Columns after the name</th></tr>
       <tr><td>One figure, Bubbles</td><td>One number</td></tr>
       <tr><td>Two figures</td><td>Two numbers</td></tr>
-      <tr><td>Categories</td><td>One word, such as Qualified</td></tr>
-      <tr><td>Two maps</td><td>One for the left map, then one for the right map. A map shown as Categories takes a word. The others take a number.</td></tr>
+      <tr><td>Categories, Shapes</td><td>One word, such as Qualified</td></tr>
+      <tr><td>Two maps</td><td>One for the left map, then one for the right map. A map shown as Categories or Shapes takes a word. The others take a number.</td></tr>
       <tr><td>Notes</td><td>The note, and a category if you like</td></tr></table>
     <p><b>The easy way.</b></p>
     <ol><li>Press <b>Get the Excel sheet</b>. It has the right columns, and every name is already in it.</li>
@@ -218,10 +218,25 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
     <ul><li><b>One figure.</b> The figure sets the size. Figures below zero have their own colour.</li>
       <li><b>Two figures.</b> One sets the size and the other the colour, such as money spent by size and per cent unspent by colour. Choose which under <b>First figure shown by</b>.</li></ul>
     <p><b>How to read it.</b> The area of the circle follows the figure, so twice the money is a circle of twice the area, not twice the width. The legend shows up to three sizes with their figures. Zero has no circle, and an area without a figure is grey.</p>
-    <p>Circles overlap where areas are small. They are see-through, and the small ones are on top. In the Colours tab you can change their size, colour and how solid they are. With all 543 seats, open one state for a clearer map.</p></div></details>
+    <p>Circles overlap where areas are small. They are see-through, and the small ones are on top. In the Colours tab you can change their size, colour and how solid they are. With all 543 seats, open one state for a clearer map.</p>
+    <p>A bubble need not be a circle. On the first page, a row of shapes appears when you choose <b>Bubbles</b>, such as a rupee, a family, a tap or a stack of coins. Inside the map, press <b>Shape of the bubbles</b> in the Colours tab. You can add your own picture there too. The amount of ink still follows the figure. A circle is the easiest to compare, so use another shape when it helps the reader know the subject.</p>
+    <p><b>Border.</b> In the Colours tab, <b>Border of the bubbles</b> can be a darker shade, white or your own colour, and you can make it thin or thick. White keeps overlapping bubbles apart. At 0 there is no border.</p>
+    <p><b>Labels.</b> A map with more than ten bubbles opens with only its five highest labelled, so that the labels do not hide the bubbles. Click any other area to add its label. For all of them, open the Labels tab and press <b>Label every state</b>. On a district map the button says district.</p></div></details>
+  <details id="q-shape"><summary>Put a tick, an arrow or my own picture on each state</summary><div>
+    <ol><li>On the first page choose <b>Shapes</b>. The sheet takes one word for each area, such as Yes, Adverse or Rice.</li>
+      <li>Open the map. Each word has its own shape and colour, and the legend shows which is which.</li>
+      <li>To change one, open the <b>Colours</b> tab and press the shape beside the word. The colour is at the end of the same line.</li></ol>
+    <p><b>Set of shapes</b> changes them all at once. There are filled and open shapes, arrows, status marks, progress, levels, and places and things.</p>
+    <p><b>As the app decides</b> knows common words. Yes, Completed and Unqualified get a green tick. No and Adverse get a red cross. Pending and Qualified get a warning. Up and Down get arrows. Low, Medium and High get bars. It does this only when it knows every word on the map. If not, you get plain shapes.</p>
+    <p><b>Your own pictures.</b></p>
+    <ul><li>Press <b>Choose files</b> under Add your own pictures. You can choose many at once, PNG, JPG or SVG.</li>
+      <li>A picture named after its word, such as Rice.png, goes there by itself. For the others, press the shape beside the word and choose the picture.</li>
+      <li>A picture with a see-through background looks best. A JPG keeps its white box.</li>
+      <li>Pictures are saved in the project and in the style file, and go into every download. You can keep 24.</li></ul>
+    <p><b>Shapes or shading?</b> Shapes can still be told apart in a black and white print, and by readers who confuse red and green. Shading is easier with many small districts. Both use the same data, so you can press Change and try the other.</p></div></details>
   <details id="q-mixed"><summary>Two maps of different kinds, such as shading and bubbles</summary><div>
     <ol><li>On the first page choose <b>Two maps</b>, and pick the kind for the left and the right.</li>
-      <li>The sheet shows what each takes. Shading and Bubbles take numbers. Categories takes words, such as the audit opinion for each state.</li></ol>
+      <li>The sheet shows what each takes. Shading and Bubbles take numbers. Categories and Shapes take words, such as the audit opinion for each state.</li></ol>
     <p>Two unlike maps each have their own scale and their own legend. The right figure can have its own text, such as % beside a left map in Cr. For two maps of the same kind that show different things, tick <b>Each map has its own scale</b> in the Data tab.</p>
     <p>There is no third map for the change here, as the two figures are different things. To compare two years, see <a href="#" data-go="how:q-two">two maps on one scale</a>.</p></div></details>
   <details id="q-few"><summary>Label only a few states or districts</summary><div>
@@ -309,6 +324,12 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
       <p>Write the same category in the same way every time. "Rice" and "Paddy" would be two categories.</p>
       <p>The seven categories with the most areas get a colour of their own and the rest are shown together as "Other". You can change this to any number from 3 to 8.</p></div></div>
 
+  <div class="ex"><img src="examples/shapes-example.png" alt="Map with a tick, a warning or a cross on each southern state, and a legend">
+    <div><h3>Shapes</h3>
+      <p><b>Use it when</b> each area has a word, and a mark says it faster than a colour. Audit opinions, work done or not done, and rises and falls are good examples.</p>
+      <table><tr><th>State</th><th>Received</th></tr><tr><td>Kerala</td><td>Yes</td></tr><tr><td>Karnataka</td><td>Partly</td></tr><tr><td>Telangana</td><td>No</td></tr></table>
+      <p>There are more than sixty shapes, and you can add your own pictures. See <a href="#" data-go="how:q-shape">shapes and pictures</a>.</p></div></div>
+
   <div class="ex"><img src="examples/annotations-example.png" alt="Map with written notes beside Kerala, Bihar and Assam">
     <div><h3>Notes</h3>
       <p><b>Use it when</b> you want to write something about some areas, such as a finding or a planned visit. No figures are needed.</p>
@@ -336,7 +357,7 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
   <details id="p-nolabel"><summary>My region map has no district names</summary><div>
     <p>With more than 60 districts the names would cover the map, so it shows the state names. Click the districts you want labelled, or choose <b>Every district</b> in the Labels tab.</p></div></details>
   <details id="p-changed"><summary>My data changed when I changed the map type</summary><div>
-    <p>One figure and Two figures use the same table. Categories and Notes each have their own. Your data is kept and comes back when you return to that type.</p></div></details>
+    <p>One figure and Two figures use the same table. Categories and Shapes share another. Notes have their own. Your data is kept and comes back when you return to that type.</p></div></details>
   <details id="p-fit"><summary>It says some rows fit the other edition</summary><div>
     <p>Your data was made for the other version of the map. Change the Edition at the top of the panel to the one named in the message, then press Show map.</p></div></details>
   <details id="p-raj"><summary>Rajasthan shows 41 districts, I expected 50</summary><div>
@@ -365,7 +386,9 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
 
   <details id="s-colours"><summary>Colours</summary><div><table class="set">
     <tr><td>Colours go from</td><td>Low to high, or a middle to two sides. Below it, press a colour scheme. The last one lets you choose your own colours.</td></tr>
-    <tr><td>Bubbles</td><td>Shown when a map uses bubbles. Their colour, the colour for figures below zero, their size, how solid they are, and the colour of the land. See <a href="#" data-go="how:q-bubble">bubbles</a>.</td></tr>
+    <tr><td>Set of shapes, and the list of words</td><td>For shapes. Press a shape to change it. Below the list are the size, a light colour for the areas, and your own pictures. See <a href="#" data-go="how:q-shape">shapes</a>.</td></tr>
+    <tr><td>Colour of each category</td><td>For categories and shapes. Press the colour at the end of its line. A new colour scheme starts them afresh.</td></tr>
+    <tr><td>Bubbles</td><td>Shown when a map uses bubbles. Their shape, their colour, the colour for figures below zero, their size, how solid they are, the colour of the land, and the colour and thickness of their border. See <a href="#" data-go="how:q-bubble">bubbles</a>.</td></tr>
     <tr><td>Number of colours</td><td>4 to 8, or Smooth for no steps.</td></tr>
     <tr><td>Swap light and dark*</td><td>Turns the colour scheme around, for figures where less is better.</td></tr>
     <tr><td>Range from my lowest to highest*</td><td>Switch it off to set the range, and the middle for two sides, yourself.</td></tr>
@@ -413,6 +436,7 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
     <p>The boundaries are from the Local Government Directory, 785 districts as of 2023, joined into 36 states and union territories. They follow the official map of India for Jammu and Kashmir, Ladakh and Arunachal Pradesh. Districts carry their current official names.</p>
     <p>Andaman and Nicobar and Lakshadweep are left out of the ready-made regions, because the map would have to be drawn much smaller to fit them. You can add them.</p></div></details>
   <details id="a-versions"><summary>Version history</summary><div><table class="set">
+    <tr><td>4.1</td><td><a href="#" data-go="how:q-shape">Shapes and your own pictures</a> on the map, bubbles of any shape with a border of your choice, five labels on a bubbles map to begin with, and a colour of your choice for each category.</td></tr>
     <tr><td>4.0</td><td>A <a href="#" data-go="how:q-home">first page</a> to choose the map, <a href="#" data-go="how:q-sheet">an Excel sheet to fill in</a>, Excel files read as they are, two maps side by side, combined areas, a logo, an office style in a file, the map in Hindi, maps by <a href="#" data-go="how:q-seats">Lok Sabha seat</a>, <a href="#" data-go="how:q-bubble">bubbles</a>, and <a href="#" data-go="how:q-mixed">two maps of different kinds</a>.</td></tr>
     <tr><td>3.3 to 3.7</td><td>Click to label on every map, undo, labels from the keyboard, a slide for PowerPoint, dragging the title, and dated file names.</td></tr>
     <tr><td>3.2</td><td>Panel and help arranged afresh, with plain names. Settings for two figures, groups and notes show on the map at once again. They had stopped doing so in 2.1 and 3.0.</td></tr>
@@ -425,7 +449,7 @@ ul.nf { list-style:none; padding:0; } ul.nf li { padding:6px 0; border-bottom:1p
     <p>Developed by Anil Kumar Goyal. Questions and suggestions are welcome at <a href="mailto:anilrini@gmail.com?subject=DeshDash%20feedback">anilrini@gmail.com</a>.</p></div></details>
 </section>
 </main>
-<footer><div class="in">DeshDash version 4.0, 22 December 2026</div></footer>
+<footer><div class="in">DeshDash version 4.1, 22 December 2026</div></footer>
 <script>
 (function () {
   var tabs = [].slice.call(document.querySelectorAll('nav button'));
